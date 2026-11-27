@@ -13,6 +13,15 @@ LOCAL_TZ = ZoneInfo(os.getenv("SCRAPER_TIMEZONE", "America/Edmonton"))
 DEFAULT_CURRENCY = "CAD"
 
 
+def _ignore_utc_offset() -> bool:
+    """Read every clock time as Calgary time and ignore any UTC offset."""
+    return os.getenv("SCRAPER_IGNORE_OFFSETS", "1").lower() not in (
+        "0",
+        "false",
+        "no",
+    )
+
+
 def _text(value) -> str | None:
     """Plain text from a string that may contain HTML, or None if empty."""
     if not isinstance(value, str):
@@ -42,7 +51,7 @@ def _iso_datetime(value) -> datetime | None:
             parsed = datetime.fromisoformat(value)
     except ValueError:
         raise ValueError(f"unreadable date {value!r}") from None
-    if parsed.tzinfo is None:
+    if parsed.tzinfo is None or _ignore_utc_offset:
         parsed = parsed.replace(tzinfo=LOCAL_TZ)
     return parsed.astimezone(timezone.utc)
 
