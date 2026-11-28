@@ -18,7 +18,7 @@ import sys
 
 from db.database import SessionLocal
 
-from .fetch import Fetcher, FetchError
+from .fetch import Fetcher, FetchError, RateLimited
 from .ingest import is_known, process_pending, store_empty_page, store_raw
 from .normalize import to_event_fields
 from .parse import PARSERS, parse_sitemap
@@ -95,6 +95,11 @@ def crawl(
         fetched += 1
         try:
             listings = PARSERS[method](fetcher.get(url))
+        except RateLimited as error:
+            print(f"failed {url}: {error}")
+            print("stopping: the site asked us to slow down. Try again later.")
+            failures += 1
+            break
         except FetchError as error:
             print(f"failed  {url}: {error}")
             failures += 1
