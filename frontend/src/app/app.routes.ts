@@ -31,6 +31,12 @@ export const routes: Routes = [
       import('./pages/post-event/post-event').then((m) => m.PostEvent),
   },
   {
+    path: 'profile',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./pages/profile/profile').then((m) => m.Profile),
+  },
+  {
     path: 'settings',
     canActivate: [authGuard],
     loadChildren: () =>

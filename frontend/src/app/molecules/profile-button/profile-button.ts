@@ -14,6 +14,6 @@ export class ProfileButton {
   protected readonly auth = inject(AuthService);
 
   onClick() {
-    this.router.navigate(['/settings']);
+    this.router.navigate(['/profile']);
   }
 }

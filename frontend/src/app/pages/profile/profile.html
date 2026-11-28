@@ -1,0 +1,66 @@
+<main class="profile">
+  <section class="hero">
+    <div class="data">
+      <div class="data-item">
+        @if (sparks.hasValue()) {
+          <f-icon name="spark" />
+          <small>{{ sparks.value().spark_rating }} sparks</small>
+        }
+      </div>
+    </div>
+    <div class="info">
+      <h1 class="username">{{ user()?.username }}</h1>
+      <p class="bio">{{ 'Bio goes here' }}</p>
+
+      <div class="socials">
+        @for (s of socials(); track s.label) {
+          <a
+            class="pill"
+            [href]="s.url"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {{ s.label }}
+          </a>
+        }
+      </div>
+    </div>
+
+    <div class="profileContainer">
+      <div class="profilePicture" aria-hidden="true"></div>
+      @if (!isMe()) {
+        <f-button
+          class="profileButton"
+          icon="spark"
+          aria-label="Donate spark"
+          (clicked)="onSpark()"
+        />
+      }
+    </div>
+  </section>
+
+  <section class="events">
+    <div class="events-header">
+      <h2>
+        {{
+          isMe()
+            ? 'Your events'
+            : `${user() ? user()!.username : 'Someone'}'s events`
+        }}
+      </h2>
+      @if (isMe()) {
+        <f-button
+          text="Create new event"
+          (click)="createEvent()"
+          [disabled]="user()?.account_type === 'standard'"
+        />
+      }
+    </div>
+
+    <f-event-grid
+      size="m"
+      [events]="events()"
+      [display]="{ type: 'grid', hidden: false }"
+    />
+  </section>
+</main>

@@ -11,6 +11,7 @@ import {
   UserMe,
 } from '../../models/user.schema';
 import { Spark } from '../../models/sparks.schema';
+import { isUUID } from '../../utils/validation';
 
 const TagList = z.array(Tag);
 
@@ -54,8 +55,8 @@ export class UserService {
   getUserSparks(userId: () => string) {
     return httpResource(
       () =>
-        this.auth.isLoggedIn()
-          ? `${this.usersBase}/${userId}/sparks`
+        this.auth.isLoggedIn() && isUUID(userId())
+          ? `${this.usersBase}/${userId()}/sparks`
           : undefined,
       { parse: Spark.parse }
     );

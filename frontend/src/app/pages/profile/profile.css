@@ -1,0 +1,119 @@
+.profile {
+  padding: 0 clamp(16px, 4vw, 56px) 48px;
+}
+
+.profileContainer {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.profilePicture {
+  width: clamp(100px, 14vw, 180px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background-color: var(--p7);
+}
+
+.profileButton {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+}
+
+.hero {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 24px;
+  padding: 48px 0 32px;
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  gap: 4px;
+}
+
+.data {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  align-self: stretch;
+}
+
+.data-item {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.username {
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 3rem);
+  text-transform: uppercase;
+}
+
+.bio {
+  margin: 0 0 12px;
+}
+
+.socials {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.events-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.events-header h2 {
+  margin: 0;
+  font-size: 2rem;
+}
+
+@media (max-width: 768px) {
+  .hero {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 16px 20px;
+    padding: 32px 0 24px; /* .profile already pads the sides */
+  }
+
+  /* Row 1: picture on the left, info beside it */
+  .profileContainer {
+    order: 2;
+  }
+
+  .info {
+    order: 1;
+    flex: 1;
+    min-width: 0; /* lets long usernames wrap instead of overflowing */
+    align-items: flex-end;
+    text-align: left;
+  }
+
+  .username {
+    overflow-wrap: anywhere;
+  }
+
+  .socials {
+    justify-content: flex-start;
+  }
+
+  /* Row 2: data underneath, full width */
+  .data {
+    order: 3;
+    flex: 0 0 100%;
+    align-self: auto;
+    align-items: center;
+    justify-content: center;
+  }
+}
