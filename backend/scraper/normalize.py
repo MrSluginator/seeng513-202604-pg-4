@@ -207,7 +207,36 @@ def _from_ical(raw: dict) -> dict:
     }
 
 
-def to_event_fields(raw: dict, method: str) -> dict:
+def _image_url(raw: dict) -> str | None:
+    """The first usable image address of a JSON-LD listing."""
+    image = raw.get("image")
+    for item in image if isinstance(image, list) else [image]:
+        if isinstance(item, dict):
+            item = item.get("url") or item.get("contentUrl")
+        if isinstance(item, str) and item.strip().startswith(("http://", "https://")):
+            return item.strip()[:2000]
+    return None
+
+
+def _keywords(raw: dict) -> str:
+    """Words the site itself uses to describe the event, as one string."""
+    found = []
+    for key in ("keywords", "categories", "category", "about"):
+        value = raw.get(key)
+        for item in value if isinstance(value, list) else [value]:
+            if isinstance(item, dict):
+                item = item.get("name")
+            if isinstance(item, str):
+                found.append(item)
+    return " ".join(found)
+
+
+def extras(raw: dict) -> tuple[str | None, str]:
+    """(image address, keywords) for a listing; neither is part of EventCreate."""
+    return _image_url(raw), _keywords(raw)
+
+
+def to_event_fields(raw: dict, method: str, source_url: str | None = None) -> dict:
     """The fields of an event, ready for EventCreate. Raises ValueError if the
     listing has no usable title or start time, or is cancelled."""
     if method == "jsonld":
@@ -220,4 +249,9 @@ def to_event_fields(raw: dict, method: str) -> dict:
         raise ValueError("the listing has no title")
     if fields["start_time"] is None:
         raise ValueError("the listing has no start time")
+    if source_url and source_url.startswith(("http://", "https://")):
+        source = f"Source: {source_url.split('#')[0]}"
+        fields["description"] = (
+            f"{fields['description']}\n\n{source}" if fields["description"] else source 
+        )
     return fields
