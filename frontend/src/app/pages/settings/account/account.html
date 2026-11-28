@@ -7,9 +7,10 @@
         <div class="profilePicture"></div>
         <f-button
           class="profileButton"
-          icon="settings"
+          icon="plus"
           aria-label="Change profile picture"
           (click)="changePicture()"
+          [disabled]="true"
         />
       </div>
     </div>
@@ -33,7 +34,12 @@
   <section class="section">
     <div class="row between">
       <label for="bio"><h3>Bio</h3></label>
-      <f-text-input id="bio" [(value)]="bio" placeholder="Bio here..." />
+      <f-text-input
+        id="bio"
+        [(value)]="bio"
+        placeholder="Bio here..."
+        [disabled]="true"
+      />
     </div>
   </section>
 
@@ -74,7 +80,11 @@
       <label for="password"><h3>Password</h3></label>
 
       <div class="passwordContainer">
-        <f-button text="Reset Password" (click)="resetPassword()" />
+        <f-button
+          text="Reset Password"
+          (click)="resetPassword()"
+          [disabled]="true"
+        />
         <f-text-input
           id="password"
           value="*******"

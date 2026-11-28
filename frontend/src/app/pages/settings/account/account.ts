@@ -29,8 +29,7 @@ const ProfileUpdateForm = z.object(ProfileUpdate.shape);
   styleUrl: './account.css',
 })
 export class Account {
-  private fb = inject(NonNullableFormBuilder);
-  private userSvc = inject(UserService);
+  private userApi = inject(UserService);
 
   protected model = signal<UserMe>({
     id: '',
@@ -54,7 +53,7 @@ export class Account {
 
   constructor() {
     effect(() => console.log('form errors:', this.form().errorSummary()));
-    this.userSvc
+    this.userApi
       .getMe()
       .pipe(takeUntilDestroyed())
       .subscribe({
@@ -75,7 +74,6 @@ export class Account {
   }
 
   protected save(): void {
-    console.log('save');
     submit(this.form, async () => {
       const patch = toPatch({
         username: this.model().username,
@@ -83,7 +81,7 @@ export class Account {
       });
       if (Object.keys(patch).length === 0) return;
 
-      await this.userSvc.updateMe(patch);
+      await this.userApi.updateMe(patch);
     });
   }
 }

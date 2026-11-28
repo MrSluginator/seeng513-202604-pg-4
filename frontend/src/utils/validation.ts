@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ValidatorFn } from '@angular/forms';
 import { z } from 'zod';
+import { Range } from '../models/types';
 
 export const UUID_RE = /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}/;
 
@@ -53,3 +54,15 @@ export function zodValidator(schema: z.ZodType): ValidatorFn {
     return result.success ? null : { zod: result.error.issues[0].message };
   };
 }
+
+export const minItems =
+  (n: number): ValidatorFn =>
+  (c) =>
+    (c.value?.length ?? 0) >= n
+      ? null
+      : { minItems: { required: n, actual: c.value?.length ?? 0 } };
+
+export const rangeOrdered: ValidatorFn = (c) => {
+  const v = c.value as Range<number> | null;
+  return !v || v[0] <= v[1] ? null : { rangeOrder: true };
+};
