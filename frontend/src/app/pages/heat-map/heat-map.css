@@ -77,7 +77,7 @@
   gap: 6px;
   pointer-events: none;
 
-  &>* {
+  & > * {
     pointer-events: auto;
   }
 }
@@ -313,5 +313,4 @@
     backdrop-filter: none;
     box-shadow: none;
   }
-}
 }

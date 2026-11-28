@@ -258,8 +258,12 @@ export class EventMap {
     show: boolean,
     heatPoints: HeatPoint[] | null
   ): void {
-    console.log('heat', { show, heatPoints: heatPoints?.length, events: events.length });
-    console.log(heatPoints)
+    console.log('heat', {
+      show,
+      heatPoints: heatPoints?.length,
+      events: events.length,
+    });
+    console.log(heatPoints);
     if (!this.heatLayer) return;
     if (!show) {
       this.heatLayer.setLatLngs([]);
@@ -330,7 +334,9 @@ export class EventMap {
     const template = this.popupTemplate();
     let element: HTMLElement;
     const entry: { destroy: () => void; ref?: ComponentRef<EventPopup> } = {
-      destroy: () => {/* */},
+      destroy: () => {
+        /* */
+      },
     };
 
     if (template) {

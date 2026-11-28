@@ -39,6 +39,7 @@
 }
 
 .event-map {
+  min-height: 460px;
   border-radius: 32px;
   overflow: hidden;
 }

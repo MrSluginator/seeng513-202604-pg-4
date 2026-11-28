@@ -50,8 +50,7 @@ export const routes: Routes = [
   },
   {
     path: 'search',
-    loadComponent: () =>
-      import('./pages/search/search').then((m) => m.Search),
+    loadComponent: () => import('./pages/search/search').then((m) => m.Search),
   },
   {
     path: 'testing',
