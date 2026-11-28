@@ -1,23 +1,27 @@
-import {
-  HttpClient,
-  HttpRequest,
-  httpResource,
-  HttpResourceRequest,
-  HttpResponse,
-} from '@angular/common/http';
+import { HttpClient, httpResource } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import {
-  EventDetailSchema,
-  EventListSchema,
-  EventSchema,
+  EventDetail,
+  EventList,
+  Event,
+  EventCreate,
+  EventUpdate,
 } from '../../models/event.schema';
+import {
+  HeatmapQuery,
+  HeatmapResponseSchema,
+} from '../../models/heatmap.schema';
 import { isUUID } from '../../utils/validation';
-import { FilterProps } from '../../models/filters';
 import { environment } from '../../environments/environment';
+import { FilterProps } from '../../models/filters';
+import { firstValueFrom } from 'rxjs';
+import { z } from 'zod';
+import { Tag } from '../../models/tag.schema';
+import { SparkVote } from '../../models/sparks.schema';
 
 type Param = string | number | boolean | readonly (string | number | boolean)[];
 
-function filtersToParams(f: FilterProps): Record<string, Param> {
+export function filtersToParams(f: FilterProps): Record<string, Param> {
   const hasLocations = f.locations.length > 0;
   const params: Record<string, Param> = {
     sort: f.sort === 'distance' && !hasLocations ? 'start_time' : f.sort,
@@ -56,32 +60,59 @@ function filtersToParams(f: FilterProps): Record<string, Param> {
 export class EventService {
   private readonly http = inject(HttpClient);
   private base = `${environment.apiBaseUrl}/events`;
+  private heatmapBase = `${environment.apiBaseUrl}/heatmap`;
 
   getEvent(id: () => string) {
     return httpResource(
       () => (isUUID(id()) ? `${this.base}/${id()}` : undefined),
-      { parse: EventSchema.parse }
+      { parse: Event.parse }
     );
+  }
+
+  deleteEvent(eventId: string) {
+    return this.http.delete(`${this.base}/${eventId}`);
+  }
+
+  createEvent(event: EventCreate) {
+    return this.http.post(this.base, event);
+  }
+
+  updateEvent(eventId: string, event: EventUpdate) {
+    return isUUID(eventId)
+      ? this.http.patch(`${this.base}/eventId`, event)
+      : null;
   }
 
   getEventDetails(id: () => string) {
     return httpResource(
       () => (isUUID(id()) ? `${this.base}/${id()}` : undefined),
-      { parse: EventDetailSchema.parse }
+      { parse: EventDetail.parse }
     );
   }
 
-  getEventFeed(filters: () => FilterProps) {
+  listEvents(filters: () => FilterProps) {
     return httpResource(
       () => ({
         url: this.base,
         params: filtersToParams(filters()),
       }),
       {
-        parse: EventListSchema.parse,
+        parse: EventList.parse,
         defaultValue: { total: 0, items: [] },
       }
     );
+  }
+
+  fetchEvents(filters: FilterProps, limit = 20, offset = 0) {
+    return firstValueFrom(
+      this.http.get(this.base, {
+        params: {
+          ...filtersToParams(filters),
+          limit,
+          offset,
+        },
+      })
+    ).then((res) => EventList.parse(res));
   }
 
   getFeatured(limit = 10) {
@@ -95,31 +126,47 @@ export class EventService {
         },
       }),
       {
-        parse: EventListSchema.parse,
+        parse: EventList.parse,
         defaultValue: { total: 0, items: [] },
       }
     );
   }
 
-  searchResource(query: () => string, filters: () => FilterProps, limit = 8) {
+  listTags() {
+    return httpResource(() => `${this.base}/tags`, {
+      parse: z.array(Tag).parse,
+    });
+  }
+
+  fetchTags() {
+    return firstValueFrom(this.http.get(`${this.base}/tags`)).then((res) =>
+      z.array(Tag).parse(res)
+    );
+  }
+
+  getHeatmap(query: () => HeatmapQuery) {
     return httpResource(
       () => {
-        const q = query().trim();
-        if (!q) return undefined;
-
+        const q = query();
+        const params: Record<string, Param> = { hour: q.hour };
+        if (q.day !== undefined) params['day'] = q.day;
+        if (q.min_lat !== undefined) params['min_lat'] = q.min_lat;
+        if (q.max_lat !== undefined) params['max_lat'] = q.max_lat;
+        if (q.min_lng !== undefined) params['min_lng'] = q.min_lng;
+        if (q.max_lng !== undefined) params['max_lng'] = q.max_lng;
+        if (q.limit !== undefined) params['limit'] = q.limit;
         return {
-          url: this.base,
-          params: {
-            ...filtersToParams({ ...filters(), query: q }),
-            limit,
-            offset: 0,
-          },
+          url: this.heatmapBase,
+          params,
         };
       },
       {
-        parse: EventListSchema.parse,
-        defaultValue: { total: 0, items: [] },
+        parse: HeatmapResponseSchema.parse,
       }
     );
+  }
+
+  sparkEvent(eventId: string, spark: SparkVote) {
+    return this.http.post(`${this.base}/${eventId}/spark`, spark);
   }
 }
