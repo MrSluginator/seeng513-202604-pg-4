@@ -1,8 +1,8 @@
 """Turn one raw listing into the fields of a Flare event."""
 
+import html
 import os
 import re
-import html
 from datetime import date, datetime, time, timezone
 from decimal import Decimal, InvalidOperation
 from zoneinfo import ZoneInfo
@@ -15,15 +15,6 @@ LOCAL_TZ = ZoneInfo(os.getenv("SCRAPER_TIMEZONE", "America/Edmonton"))
 DEFAULT_CURRENCY = "CAD"
 # some sites use characters with no width causing spacing issues in description
 INVISIBLE = re.compile("[\u200b\u2060\ufeff\u00ad]")
-
-
-def _ignore_utc_offset() -> bool:
-    """Read every clock time as Calgary time and ignore any UTC offset."""
-    return os.getenv("SCRAPER_IGNORE_OFFSETS", "1").lower() not in (
-        "0",
-        "false",
-        "no",
-    )
 
 
 def _space_sentences(word: str) -> str:
@@ -66,8 +57,8 @@ def _iso_datetime(value) -> datetime | None:
             parsed = datetime.fromisoformat(value)
     except ValueError:
         raise ValueError(f"unreadable date {value!r}") from None
-    if parsed.tzinfo is None or _ignore_utc_offset:
-        parsed = parsed.replace(tzinfo=LOCAL_TZ)
+
+    parsed = parsed.replace(tzinfo=LOCAL_TZ)
     return parsed.astimezone(timezone.utc)
 
 
@@ -267,6 +258,6 @@ def to_event_fields(raw: dict, method: str, source_url: str | None = None) -> di
     if source_url and source_url.startswith(("http://", "https://")):
         source = f"Source: {source_url.split('#')[0]}"
         fields["description"] = (
-            f"{fields['description']}\n\n{source}" if fields["description"] else source 
+            f"{fields['description']}\n\n{source}" if fields["description"] else source
         )
     return fields
