@@ -36,7 +36,7 @@
       </button>
     }
   </div>
-  @if (showError()) {
+  @if (showError() && displayError()) {
     <small class="error" [id]="errorId()" role="alert">{{
       displayError()
     }}</small>

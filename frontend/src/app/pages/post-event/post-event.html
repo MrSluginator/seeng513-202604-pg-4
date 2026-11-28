@@ -119,8 +119,8 @@
           <h3>Time</h3>
           <f-range-filter
             formControlName="time"
-            [min]="0"
-            [max]="24"
+            [rangeMin]="0"
+            [rangeMax]="24"
             [step]="0.5"
             lowLabel="Start Time"
             highLabel="End Time"
@@ -131,8 +131,8 @@
           <h3>Price</h3>
           <f-range-filter
             formControlName="price"
-            [min]="0"
-            [max]="100"
+            [rangeMin]="0"
+            [rangeMax]="100"
             [step]="1"
             lowLabel="Lowest Price"
             highLabel="Highest Price"

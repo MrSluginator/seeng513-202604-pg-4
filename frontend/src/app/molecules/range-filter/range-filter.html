@@ -11,15 +11,14 @@
       class="low"
       [label]="lowLabel()"
       [readonly]="true"
-      [ngModel]="lowText()"
-      [ngModelOptions]="{ standalone: true }"
+      [value]="lowText()"
       [disabled]="inactive()"
     />
 
     <f-slider
       class="slider"
-      [min]="min()"
-      [max]="max()"
+      [min]="rangeMin()"
+      [max]="rangeMax()"
       [step]="step()"
       [majorSteps]="majorSteps()"
       [minorSteps]="minorSteps()"
@@ -36,8 +35,7 @@
       class="high"
       [label]="highLabel()"
       [readonly]="true"
-      [ngModel]="highText()"
-      [ngModelOptions]="{ standalone: true }"
+      [value]="highText()"
       [disabled]="inactive()"
     />
   </div>

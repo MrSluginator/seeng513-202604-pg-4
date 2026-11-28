@@ -2,16 +2,13 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  forwardRef,
+  effect,
   input,
   linkedSignal,
-  signal,
+  model,
 } from '@angular/core';
-import {
-  ControlValueAccessor,
-  FormsModule,
-  NG_VALUE_ACCESSOR,
-} from '@angular/forms';
+import { FormsModule } from '@angular/forms';
+import { FormValueControl } from '@angular/forms/signals';
 import { Range } from '../../../models/types';
 import { Slider, SliderValue } from '../../atoms/slider/slider';
 import { TextInput } from '../../atoms/text-input/text-input';
@@ -25,22 +22,20 @@ export type RangeFilterValue = Range<number> | null;
   templateUrl: './range-filter.html',
   styleUrl: './range-filter.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [
-    {
-      provide: NG_VALUE_ACCESSOR,
-      useExisting: forwardRef(() => RangeFilter),
-      multi: true,
-    },
-  ],
 })
-export class RangeFilter implements ControlValueAccessor {
+export class RangeFilter implements FormValueControl<RangeFilterValue> {
+  // Form-control contract: [formField] and [(value)] both bind to these
+  readonly value = model<RangeFilterValue>(null);
+  readonly touched = model(false);
+  readonly disabled = input(false);
+
   readonly lowLabel = input.required<string>();
   readonly highLabel = input.required<string>();
   readonly format = input.required<(value: number) => string>();
 
   // Slider config
-  readonly min = input.required<number>();
-  readonly max = input.required<number>();
+  readonly rangeMin = input.required<number>();
+  readonly rangeMax = input.required<number>();
   /** Range shown while the filter has no value (initially, and after a reset). */
   readonly defaultValue = input<Range<number>>();
   readonly step = input(1);
@@ -49,64 +44,44 @@ export class RangeFilter implements ControlValueAccessor {
   readonly labelsPosition = input<'bottom' | 'top'>('bottom');
   readonly sliderLabel = input('Range');
 
-  protected readonly enabled = signal(false);
-  protected readonly range = linkedSignal<Range<number>>(
-    () => this.defaultValue() ?? [this.min(), this.max()]
-  );
-  private readonly formDisabled = signal(false);
+  /** The filter is on whenever there is a value. */
+  protected readonly enabled = computed(() => this.value() !== null);
 
-  /** The toggle and slider are inert when the form control is disabled. */
-  protected readonly disabled = this.formDisabled.asReadonly();
+  /** The range shown on the slider. It survives toggling the filter off. */
+  protected readonly range = linkedSignal<Range<number>>(
+    () => this.defaultValue() ?? [this.rangeMin(), this.rangeMax()]
+  );
+
+  /** The toggle and slider are inert when disabled or when the filter is off. */
   protected readonly inactive = computed(
-    () => this.formDisabled() || !this.enabled()
+    () => this.disabled() || !this.enabled()
   );
 
   protected readonly lowText = computed(() => this.format()(this.range()[0]));
   protected readonly highText = computed(() => this.format()(this.range()[1]));
 
-  private onChange!: (value: RangeFilterValue) => void;
-  private onTouched!: () => void;
-
-  // ---- UI handlers ----
+  constructor() {
+    // Replaces writeValue: when the form sets a range, show it on the slider.
+    // A null value leaves the last range in place, as before.
+    effect(() => {
+      const v = this.value();
+      if (v) this.range.set([v[0], v[1]]);
+    });
+  }
 
   protected handleToggle(next: boolean): void {
-    if (this.formDisabled()) return;
+    if (this.disabled()) return;
 
-    this.enabled.set(next);
-    this.onChange(next ? this.range() : null);
-    this.onTouched();
+    this.value.set(next ? this.range() : null);
+    this.touched.set(true);
   }
 
   protected handleSlide(next: SliderValue): void {
     // The slider emits number | Range<number>; this filter is always a range
-    if (typeof next === 'number' || this.formDisabled()) return;
+    if (typeof next === 'number' || this.disabled()) return;
 
     this.range.set(next);
-    if (this.enabled()) this.onChange(next);
-    this.onTouched();
-  }
-
-  // ---- ControlValueAccessor ----
-
-  writeValue(value: RangeFilterValue | undefined): void {
-    if (value) {
-      this.enabled.set(true);
-      this.range.set([value[0], value[1]]);
-    } else {
-      this.enabled.set(false);
-      // this.range.set(this.defaultValue() ?? [this.min(), this.max()]);
-    }
-  }
-
-  registerOnChange(fn: (value: RangeFilterValue) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(isDisabled: boolean): void {
-    this.formDisabled.set(isDisabled);
+    if (this.enabled()) this.value.set(next);
+    this.touched.set(true);
   }
 }

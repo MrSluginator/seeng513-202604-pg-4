@@ -1,15 +1,12 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  DoCheck,
-  Output,
   computed,
-  inject,
   input,
+  model,
   output,
-  signal,
 } from '@angular/core';
-import { ControlValueAccessor, NgControl } from '@angular/forms';
+import { FormValueControl, ValidationError } from '@angular/forms/signals';
 import { Icon } from '../icon/icon';
 import { IconName } from '../icon/icons';
 
@@ -22,71 +19,41 @@ let nextId = 0;
   templateUrl: './text-input.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class TextInput implements ControlValueAccessor, DoCheck {
-  private readonly ngControl = inject(NgControl, {
-    optional: true,
-    self: true,
-  });
+export class TextInput implements FormValueControl<string | null> {
+  // Form-control contract. [formField] sets these, and [(value)] works too.
+  readonly value = model<string | null>(null);
+  readonly touched = model(false);
+  readonly disabled = input(false);
+  readonly readonly = input(false);
+  readonly errors = input<readonly ValidationError.WithOptionalFieldTree[]>([]);
 
+  // Your existing inputs
   label = input<string>();
   placeholder = input<string>();
   icon = input<IconName>();
   iconPosition = input<'left' | 'right'>('right');
   iconLabel = input<string>();
   iconClicked = output<void>();
-  readonly = input(false);
   id = input<string>(`f-text-input-${nextId++}`);
   type = input<string>('text');
   autocomplete = input<string>();
-  error = input<string | null>();
-  showError = input<boolean>(false);
+  error = input<string | null>(); // manual override
+  showError = input<boolean>(true);
 
-  protected value = signal('');
-  protected disabled = signal(false);
-
-  private controlError = signal<string | null | undefined>(undefined);
-  protected displayError = computed(() => this.error() ?? this.controlError());
+  // An explicit [error] wins; otherwise show the first form error once touched
+  protected displayError = computed(
+    () =>
+      this.error() ??
+      (this.touched() ? this.errors()[0]?.message : null) ??
+      null
+  );
   protected errorId = computed(() => `${this.id()}-error`);
 
-  constructor() {
-    if (this.ngControl) this.ngControl.valueAccessor = this;
-  }
-
-  ngDoCheck(): void {
-    const c = this.ngControl?.control;
-    const msg = c?.touched
-      ? (c.errors?.['zod'] as string | undefined)
-      : undefined;
-    this.controlError.set(msg ?? null);
-  }
-
-  private onChange: (value: string) => void = () => {
-    /* empty */
-  };
-  protected onTouched: () => void = () => {
-    /* empty */
-  };
-
   protected handleInput(event: Event): void {
-    const next = (event.target as HTMLInputElement).value;
-    this.value.set(next);
-    this.onChange(next);
+    this.value.set((event.target as HTMLInputElement).value);
   }
 
-  // ControlValueAccessor
-  writeValue(value: string | null): void {
-    this.value.set(value ?? '');
-  }
-
-  registerOnChange(fn: (value: string) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(isDisabled: boolean): void {
-    this.disabled.set(isDisabled);
+  protected onTouched(): void {
+    this.touched.set(true);
   }
 }

@@ -8,7 +8,7 @@
   padding: 8px 14px 4px;
   border-radius: 16px;
   background: color-mix(in srgb, var(--n0) 92%, transparent);
-  border: 1px solid var(--P2, #F7A8A0);
+  border: 1px solid var(--P2, #f7a8a0);
   backdrop-filter: blur(8px);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
   display: flex;

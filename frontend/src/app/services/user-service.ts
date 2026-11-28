@@ -1,5 +1,5 @@
 import { Service, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, httpResource } from '@angular/common/http';
 import { Observable, defer, map, tap } from 'rxjs';
 import { z } from 'zod';
 import { environment } from '../../environments/environment';
@@ -10,6 +10,7 @@ import {
   ProfileUpdate,
   UserMe,
 } from '../../models/user.schema';
+import { Spark } from '../../models/sparks.schema';
 
 const TagList = z.array(Tag);
 
@@ -18,6 +19,7 @@ export class UserService {
   private readonly http = inject(HttpClient);
   private readonly auth = inject(AuthService);
   private readonly base = `${environment.apiBaseUrl}/me`;
+  private readonly usersBase = `${environment.apiBaseUrl}/users`;
 
   getMe(): Observable<UserMe> {
     return this.http.get<unknown>(this.base).pipe(
@@ -36,7 +38,6 @@ export class UserService {
     );
   }
 
-  /** GET /me/preferred-tags -> Tag[] */
   getPreferredTags(): Observable<Tag[]> {
     return this.http
       .get<unknown>(`${this.base}/preferred-tags`)
@@ -48,5 +49,15 @@ export class UserService {
       const body = PreferredTagsUpdate.parse({ tag_ids: tagIds });
       return this.http.put<unknown>(`${this.base}/preferred-tags`, body);
     }).pipe(map((res) => TagList.parse(res)));
+  }
+
+  getUserSparks(userId: () => string) {
+    return httpResource(
+      () =>
+        this.auth.isLoggedIn()
+          ? `${this.usersBase}/${userId}/sparks`
+          : undefined,
+      { parse: Spark.parse }
+    );
   }
 }
