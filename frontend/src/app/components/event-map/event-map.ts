@@ -25,6 +25,7 @@ import { EventPopup } from '../event-popup/event-popup';
 import { ActivatedRoute } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
+import { HeatPoint } from '../../../models/heatmap.schema';
 
 export const DEFAULT_CENTER: L.LatLngTuple = [51.0447, -114.0719];
 const DEFAULT_ZOOM = 12;
@@ -88,6 +89,10 @@ export class EventMap {
   /** Pan to + open the popup when the selection is changed from outside. */
   readonly focusOnSelect = input(true);
   readonly popupTemplate = input<TemplateRef<PopupContext> | null>(null);
+  readonly heatPoints = input<HeatPoint[] | null>(null);
+  /** event id -> intensity. null means no heatmap data. */
+  readonly busyness = input<ReadonlyMap<string, number> | null>(null);
+  readonly busynessTime = input<string | null>(null);
 
   readonly boundsChange = output<L.LatLngBounds>();
 
@@ -98,7 +103,10 @@ export class EventMap {
   private heatLayer?: HeatLayer & L.Layer;
   private markersLayer?: L.LayerGroup;
   private readonly markersById = new Map<string, L.Marker>();
-  private readonly activePopups = new Set<() => void>();
+  private readonly activePopups = new Map<
+    string,
+    { destroy: () => void; ref?: ComponentRef<EventPopup> }
+  >();
   private lastFocusedId: string | null = null;
 
   private readonly mapReady = signal(false);
@@ -115,17 +123,43 @@ export class EventMap {
       if (id) this.selectedEventId.set(id);
     });
 
+    // Heat layer: only redraws the heat, never touches markers/popups.
+    effect(() => {
+      if (!this.mapReady()) return;
+      const events = toMappedEvents(this.events());
+      const show = this.showHeat();
+      const points = this.heatPoints();
+      untracked(() => this.syncHeatLayer(events, show, points));
+    });
+
+    // Markers: rebuilt only when events/popup config change.
+    effect(() => {
+      if (!this.mapReady()) return;
+      const events = toMappedEvents(this.events());
+      this.showPopup();
+      this.popupTemplate();
+      untracked(() => this.syncMarkersLayer(events));
+    });
+
     // Rebuild heat + markers when the data changes.
     effect(() => {
       if (!this.mapReady()) return;
       const events = toMappedEvents(this.events());
       const showHeat = this.showHeat();
+      const points = this.heatPoints();
       this.showPopup();
       this.popupTemplate();
       untracked(() => {
-        this.syncHeatLayer(events, showHeat);
+        this.syncHeatLayer(events, showHeat, points);
         this.syncMarkersLayer(events);
       });
+    });
+
+    // Push busyness into any popup that's currently open.
+    effect(() => {
+      this.busyness();
+      this.busynessTime();
+      untracked(() => this.syncActivePopupBusyness());
     });
 
     // Highlight / focus the selected pin. Reads events() so it re-runs after
@@ -166,7 +200,7 @@ export class EventMap {
   private initMap(): void {
     const container = this.mapContainer().nativeElement;
 
-    const map = L.map(container, {
+    const leafletMap = L.map(container, {
       center: this.center(),
       zoom: this.zoom(),
       zoomControl: true,
@@ -176,30 +210,32 @@ export class EventMap {
       attribution:
         '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
       maxZoom: 19,
-    }).addTo(map);
+    }).addTo(leafletMap);
 
     this.heatLayer = new HeatLayer([], {
-      radius: 30,
-      blur: 20,
-      minOpacity: 0.35,
+      radius: 35,
+      blur: 22,
+      max: 1.0,
+      maxZoom: 1,
+      minOpacity: 0.05,
       gradient: {
         0.2: '#fded24',
         0.5: '#f8903b',
-        0.8: '#e7483a',
+        0.75: '#e7483a',
         1.0: '#a52114',
       },
     }) as unknown as HeatLayer & L.Layer;
-    this.heatLayer.addTo(map);
+    this.heatLayer.addTo(leafletMap);
 
-    this.markersLayer = L.layerGroup().addTo(map);
-    this.map = map;
+    this.markersLayer = L.layerGroup().addTo(leafletMap);
+    this.map = leafletMap;
 
-    const updateBounds = () => this.boundsChange.emit(map.getBounds());
-    map.on('moveend zoomend resize', updateBounds);
+    const updateBounds = () => this.boundsChange.emit(leafletMap.getBounds());
+    leafletMap.on('moveend zoomend resize', updateBounds);
     updateBounds();
 
     const resizeObserver = new ResizeObserver(() => {
-      map.invalidateSize({ pan: false });
+      leafletMap.invalidateSize({ pan: false });
     });
     resizeObserver.observe(container);
 
@@ -208,8 +244,8 @@ export class EventMap {
     this.destroyRef.onDestroy(() => {
       resizeObserver.disconnect();
       this.destroyActivePopups();
-      map.off('moveend zoomend resize', updateBounds);
-      map.remove();
+      leafletMap.off('moveend zoomend resize', updateBounds);
+      leafletMap.remove();
       this.map = undefined;
       this.heatLayer = undefined;
       this.markersLayer = undefined;
@@ -217,23 +253,42 @@ export class EventMap {
     });
   }
 
-  private syncHeatLayer(events: MappedEvent[], show: boolean): void {
+  private syncHeatLayer(
+    events: MappedEvent[],
+    show: boolean,
+    heatPoints: HeatPoint[] | null
+  ): void {
+    console.log('heat', { show, heatPoints: heatPoints?.length, events: events.length });
+    console.log(heatPoints)
     if (!this.heatLayer) return;
     if (!show) {
       this.heatLayer.setLatLngs([]);
       return;
     }
 
+    if (heatPoints) {
+      this.heatLayer.setLatLngs(
+        heatPoints.map((p): HeatLatLng => [
+          p.latitude,
+          p.longitude,
+          p.intensity,
+        ])
+      );
+      return;
+    }
+
+    // Fallback: no heatmap data yet, use visit counts.
     const maxVisits = Math.max(
       1,
       ...events.map(({ event }) => event.visits_count)
     );
-    const points: HeatLatLng[] = events.map(({ event, lat, lng }) => [
-      lat,
-      lng,
-      Math.max(0.3, event.visits_count / maxVisits),
-    ]);
-    this.heatLayer.setLatLngs(points);
+    this.heatLayer.setLatLngs(
+      events.map(({ event, lat, lng }): HeatLatLng => [
+        lat,
+        lng,
+        Math.max(0.3, event.visits_count / maxVisits),
+      ])
+    );
   }
 
   private syncMarkersLayer(events: MappedEvent[]): void {
@@ -274,44 +329,44 @@ export class EventMap {
   private createPopupContent(event: Event, marker: L.Marker): HTMLElement {
     const template = this.popupTemplate();
     let element: HTMLElement;
-    let destroy: () => void;
+    const entry: { destroy: () => void; ref?: ComponentRef<EventPopup> } = {
+      destroy: () => {/* */},
+    };
 
     if (template) {
       const viewRef = template.createEmbeddedView({ $implicit: event, event });
       this.appRef.attachView(viewRef);
       viewRef.detectChanges();
-
-      // Leaflet needs a single element, and templates can have several root nodes.
       element = document.createElement('div');
       element.append(...viewRef.rootNodes);
-
-      destroy = () => {
+      entry.destroy = () => {
         this.appRef.detachView(viewRef);
         viewRef.destroy();
       };
     } else {
-      const componentRef = createComponent(EventPopup, {
+      const ref = createComponent(EventPopup, {
         environmentInjector: this.environmentInjector,
       });
-      componentRef.setInput('event', event);
-      this.appRef.attachView(componentRef.hostView);
-      componentRef.changeDetectorRef.detectChanges();
-
-      element = componentRef.location.nativeElement as HTMLElement;
-
-      destroy = () => {
-        this.appRef.detachView(componentRef.hostView);
-        componentRef.destroy();
+      ref.setInput('event', event);
+      this.applyPopupBusyness(event.id, ref);
+      this.appRef.attachView(ref.hostView);
+      ref.changeDetectorRef.detectChanges();
+      element = ref.location.nativeElement as HTMLElement;
+      entry.ref = ref;
+      entry.destroy = () => {
+        this.appRef.detachView(ref.hostView);
+        ref.destroy();
       };
     }
 
-    this.activePopups.add(destroy);
+    this.activePopups.set(event.id, entry);
 
     const cleanup = () => {
       marker.off('popupclose', cleanup);
       marker.off('remove', cleanup);
-      if (!this.activePopups.delete(destroy)) return;
-      destroy();
+      if (this.activePopups.get(event.id) !== entry) return;
+      this.activePopups.delete(event.id);
+      entry.destroy();
     };
     marker.on('popupclose', cleanup);
     marker.on('remove', cleanup);
@@ -319,8 +374,30 @@ export class EventMap {
     return element;
   }
 
+  private applyPopupBusyness(
+    eventId: string,
+    ref: ComponentRef<EventPopup>
+  ): void {
+    const busyness = this.busyness();
+    if (!busyness) {
+      ref.setInput('busyness', null);
+      ref.setInput('busynessTime', null);
+      return;
+    }
+    ref.setInput('busyness', busyness.get(eventId) ?? 0);
+    ref.setInput('busynessTime', this.busynessTime());
+  }
+
+  private syncActivePopupBusyness(): void {
+    for (const [eventId, { ref }] of this.activePopups) {
+      if (!ref) continue; // custom templates handle their own data
+      this.applyPopupBusyness(eventId, ref);
+      ref.changeDetectorRef.detectChanges();
+    }
+  }
+
   private destroyActivePopups(): void {
-    for (const destroy of this.activePopups) destroy();
+    for (const { destroy } of this.activePopups.values()) destroy();
     this.activePopups.clear();
   }
 }

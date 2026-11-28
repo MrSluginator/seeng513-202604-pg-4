@@ -33,8 +33,8 @@ export const routes: Routes = [
   {
     path: 'settings',
     canActivate: [authGuard],
-    loadComponent: () =>
-      import('./pages/settings/settings').then((m) => m.Settings),
+    loadChildren: () =>
+      import('./pages/settings/settings.routes').then((m) => m.routes),
   },
   {
     matcher: authMatcher,
@@ -47,6 +47,11 @@ export const routes: Routes = [
     path: 'event/:id',
     loadComponent: () =>
       import('./pages/event-details/event-details').then((m) => m.EventDetails),
+  },
+  {
+    path: 'search',
+    loadComponent: () =>
+      import('./pages/search/search').then((m) => m.Search),
   },
   {
     path: 'testing',

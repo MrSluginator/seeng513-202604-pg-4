@@ -50,6 +50,6 @@
 
 @media (max-width: 767) {
   :host ::ng-deep .leaflet-control-zoom {
-    display: none;
+    display: block;
   }
 }
