@@ -19,11 +19,11 @@ export class Notifications {
 
   protected notificationOptions = signal<NotificationOption[]>([
     { label: 'Events that I RSVDed to are starting soon', enabled: false },
-    { label: 'My RSVPed events have updates', enabled: true },
-    { label: 'Flare finds events that may interest me', enabled: true },
+    { label: 'My RSVPed events have updates', enabled: false },
+    { label: 'Flare finds events that may interest me', enabled: false },
     { label: 'New events in my area are created', enabled: false },
     { label: 'There are trending events in my area', enabled: false },
-    { label: 'People send me sparks', enabled: true },
+    { label: 'People send me sparks', enabled: false },
   ]);
 
   protected setOption(index: number, enabled: boolean): void {
@@ -32,5 +32,9 @@ export class Notifications {
         i === index ? { ...option, enabled } : option
       )
     );
+  }
+
+  protected save() {
+    /* connect to api when it exists */
   }
 }

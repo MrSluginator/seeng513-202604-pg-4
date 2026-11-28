@@ -21,8 +21,8 @@ interface SocialAccount {
 export class ConnectSocials {
   protected accounts = signal<SocialAccount[]>([
     { id: 'instagram', name: 'Instagram', status: 'disconnected' },
-    { id: 'facebook', name: 'Facebook', status: 'verified' },
-    { id: 'tiktok', name: 'TikTok', status: 'pending' },
+    { id: 'facebook', name: 'Facebook', status: 'disconnected' },
+    { id: 'tiktok', name: 'TikTok', status: 'disconnected' },
   ]);
 
   protected connect(id: string): void {

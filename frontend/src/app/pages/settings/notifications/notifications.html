@@ -6,7 +6,8 @@
     <p>Allow Flare to send you emails according to your preferences</p>
     <f-toggle-button
       label="Email notifications"
-      [(ngModel)]="emailNotifications"
+      [checked]="false"
+      [disabled]="true"
     />
   </div>
 </section>
@@ -31,6 +32,7 @@
           [label]="option.label"
           [ngModel]="option.enabled"
           (ngModelChange)="setOption(i, $event)"
+          [disabled]="true"
         />
       </div>
     }

@@ -30,10 +30,7 @@
         Invert Selection
         <small>(Set all tags to preferred except the selected tags)</small>
       </p>
-      <f-toggle-button
-        [ngModel]="invertSelection()"
-        (ngModelChange)="invertSelection.set($event)"
-      />
+      <f-toggle-button [(checked)]="invertSelection" [disabled]="true" />
     </div>
   </div>
   <f-divider [direction]="'vertical'" />
@@ -50,14 +47,19 @@
 <section class="section">
   <div class="row between">
     <h3>Feed</h3>
-    <f-menu-button [options]="feedOptions" [text]="feedMode()" />
+    <f-menu-button
+      #menu
+      [options]="feedOptions"
+      [(value)]="feedMode"
+      [disabled]="true"
+    />
   </div>
 
   <div class="row between">
     <p>
       Allow Flare to track your interaction history to personalize your feed
     </p>
-    <f-toggle-button [ngModel]="trackHistory()" />
+    <f-toggle-button [(checked)]="trackHistory" [disabled]="true" />
   </div>
 
   <div class="row toggleRow">
@@ -65,24 +67,29 @@
       Allow Flare to show adult oriented events, which may include risks or
       mature content
     </p>
-    <f-toggle-button [ngModel]="adultContent()" />
+    <f-toggle-button [(checked)]="adultContent" />
   </div>
 </section>
 <f-divider />
 <section class="section">
   <div class="row">
     <h3>Friends</h3>
-    <f-button text="Invite a Friend" name="share" (click)="invite()" />
+    <f-button
+      text="Invite a Friend"
+      name="share"
+      (click)="invite()"
+      [disabled]="true"
+    />
   </div>
 
   <div class="row between">
     <span>Allow friends to see your activity</span>
-    <f-toggle-button [ngModel]="shareActivity()" />
+    <f-toggle-button [(checked)]="shareActivity" [disabled]="true" />
   </div>
 
   <div class="row">
     <span>Create a Group</span>
-    <f-button icon="plus" (click)="createGroup()" />
+    <f-button icon="plus" (click)="createGroup()" [disabled]="true" />
   </div>
 </section>
 

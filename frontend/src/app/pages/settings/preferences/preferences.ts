@@ -75,11 +75,11 @@ export class Preferences {
   );
 
   protected invertSelection = signal(false);
-  protected trackHistory = signal(true);
+  protected trackHistory = signal(false);
   protected adultContent = signal(false);
-  protected shareActivity = signal(true);
+  protected shareActivity = signal(false);
 
-  protected feedMode = signal('preferred');
+  protected feedMode = signal('all');
   protected feedOptions: MenuOption[] = [
     { value: 'preferred', label: 'Preferred Tags Only' },
     { value: 'all', label: 'All Events' },
