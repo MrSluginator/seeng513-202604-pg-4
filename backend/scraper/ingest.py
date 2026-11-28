@@ -1,27 +1,27 @@
 """Save raw listings, then turn them into events.
 
 store_raw keeps every listing exactly as found, so nothing is lost if
-the conversion rules change. 
+the conversion rules change.
 process_pending validates each one with
 the same EventCreate rules organizers face and creates the event.
 """
 
-import mimetypes
 import hashlib
 import json
+import mimetypes
 import re
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from urllib.parse import urljoin, unquote, urlparse
+from urllib.parse import unquote, urljoin, urlparse
 
 from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from db.models.event_photo import EventPhoto
 from db.models.event import Event
-from db.models.scraped_event import ScrapedEvent
+from db.models.event_photo import EventPhoto
 from db.models.photo import Photo
+from db.models.scraped_event import ScrapedEvent
 from schemas import EventCreate, _as_utc
 
 from .normalize import extras, to_event_fields
@@ -178,7 +178,9 @@ def process_pending(
             method = METHOD_KEYS.get(record.scrape_method)
             if method is None:
                 raise ValueError(f"unknown scrape method {record.scrape_method!r}")
-            data = EventCreate(**to_event_fields(record.raw_data, method, record.source_url))
+            data = EventCreate(
+                **to_event_fields(record.raw_data, method, record.source_url)
+            )
         except (ValueError, ValidationError) as error:
             record.status = FAILED
             record.raw_data = {**record.raw_data, "_error": _describe(error)}
