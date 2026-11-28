@@ -2,6 +2,7 @@
 
 import os
 import re
+import html
 from datetime import date, datetime, time, timezone
 from decimal import Decimal, InvalidOperation
 from zoneinfo import ZoneInfo
@@ -10,7 +11,10 @@ from bs4 import BeautifulSoup
 
 # Times without a timezone are read as this one (Calgary).
 LOCAL_TZ = ZoneInfo(os.getenv("SCRAPER_TIMEZONE", "America/Edmonton"))
+
 DEFAULT_CURRENCY = "CAD"
+# some sites use characters with no width causing spacing issues in description
+INVISIBLE = re.compile("[\u200b\u2060\ufeff\u00ad]")
 
 
 def _ignore_utc_offset() -> bool:
@@ -22,13 +26,24 @@ def _ignore_utc_offset() -> bool:
     )
 
 
+def _space_sentences(word: str) -> str:
+    """Put a space after a full stop that runs straight into a capital letter,
+    unless the word is a web address or an email."""
+    if "://" in word or "@" in word or word.lower().startswith("www."):
+        return word
+    return re.sub(r"([a-z]{2}[.!?])([A-Z])", r"\1 \2", word)
+
+
 def _text(value) -> str | None:
     """Plain text from a string that may contain HTML, or None if empty."""
     if not isinstance(value, str):
         return None
     if "<" in value:
         value = BeautifulSoup(value, "html.parser").get_text(" ", strip=True)
+    value = html.unescape(value)
+    value = INVISIBLE.sub("", value)
     value = re.sub(r"\s+", " ", value).strip()
+    value = " ".join(_space_sentences(word) for word in value.split(" "))
     return value or None
 
 
