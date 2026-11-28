@@ -6,21 +6,26 @@ process_pending validates each one with
 the same EventCreate rules organizers face and creates the event.
 """
 
+import mimetypes
 import hashlib
 import json
+import re
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from urllib.parse import urljoin
+from urllib.parse import urljoin, unquote, urlparse
 
 from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from db.models.event_photo import EventPhoto
 from db.models.event import Event
 from db.models.scraped_event import ScrapedEvent
+from db.models.photo import Photo
 from schemas import EventCreate, _as_utc
 
-from .normalize import to_event_fields
+from .normalize import extras, to_event_fields
+from .tagging import pick_tags
 
 PENDING = "pending"
 PROCESSED = "processed"
@@ -134,6 +139,26 @@ def _existing_event(session: Session, data: EventCreate) -> Event | None:
     return None
 
 
+def _decorate(session: Session, event: Event, raw: dict) -> None:
+    """Give a new scraped event its tags and its picture."""
+    image, keywords = extras(raw)
+    about = re.sub(r"(^|\n\n)Source: \S+$", "", event.description or "")
+    text = f"{event.title} {about} {keywords}"
+    event.tags = pick_tags(session, text)
+    if image:
+        name = unquote(urlparse(image).path.rsplit("/", 1)[-1])[:255] or "image"
+        photo = Photo(
+            uploader_id=None,
+            file_name=name,
+            file_url=image,  # the picture stays on the original site
+            file_size_bytes=0,
+            mime_type=mimetypes.guess_type(name)[0] or "image/jpeg",
+        )
+        session.add(photo)
+        session.flush()
+        session.add(EventPhoto(event_id=event.id, photo_id=photo.id, is_cover=True))
+
+
 def process_pending(
     session: Session, now: datetime | None = None, limit: int | None = None
 ) -> ProcessResult:
@@ -153,7 +178,7 @@ def process_pending(
             method = METHOD_KEYS.get(record.scrape_method)
             if method is None:
                 raise ValueError(f"unknown scrape method {record.scrape_method!r}")
-            data = EventCreate(**to_event_fields(record.raw_data, method))
+            data = EventCreate(**to_event_fields(record.raw_data, method, record.source_url))
         except (ValueError, ValidationError) as error:
             record.status = FAILED
             record.raw_data = {**record.raw_data, "_error": _describe(error)}
@@ -172,6 +197,7 @@ def process_pending(
                 event = Event(**data.model_dump(exclude={"tag_ids"}), creator_id=None)
                 session.add(event)
                 session.flush()
+                _decorate(session, event, record.raw_data)
             record.parsed_event_id = event.id
             record.status = PROCESSED
             result.processed += 1
