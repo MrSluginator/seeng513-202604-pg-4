@@ -30,6 +30,7 @@ import {
   SearchBar,
   SearchFn,
   SearchResult,
+  SearchResultTemplate,
 } from '../../molecules/search-bar/search-bar';
 import { Tag } from '../../../models/tag.schema';
 import { Location } from '../../../models/location.schema';
@@ -56,6 +57,7 @@ const asRange = (v: RangeFilterValue): Range<number> | null =>
     RadioGroupComponent,
     RangeFilter,
     SearchBar,
+    SearchResultTemplate,
   ],
   templateUrl: './filter-dialog.html',
   styleUrl: './filter-dialog.css',
