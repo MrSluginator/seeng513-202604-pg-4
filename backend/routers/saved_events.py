@@ -1,5 +1,5 @@
-from typing import Literal
 import uuid
+from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, select
@@ -10,7 +10,7 @@ from db.models.event import Event
 from db.models.event_photo import EventPhoto
 from db.models.saved_event import SavedEvent
 from db.models.user import User
-from deps import get_current_user
+from deps import STANDARD, get_current_user, require_roles
 from event_filters import (
     EventFilters,
     SortField,
@@ -127,7 +127,7 @@ def list_saved_event_ids(
 def save_event(
     event_id: uuid.UUID,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_roles(STANDARD)),
 ):
     """Save an event for the current user."""
 
@@ -219,7 +219,7 @@ def get_save_status(
 def record_event_visit(
     event_id: uuid.UUID,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_roles(STANDARD)),
 ):
     """Record a visit by the current user."""
 
