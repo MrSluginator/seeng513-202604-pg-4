@@ -7,10 +7,7 @@ import {
   EventCreate,
   EventUpdate,
 } from '../../models/event.schema';
-import {
-  HeatmapQuery,
-  HeatmapResponse,
-} from '../../models/heatmap.schema';
+import { HeatmapQuery, HeatmapResponse } from '../../models/heatmap.schema';
 import { isUUID } from '../../utils/validation';
 import { environment } from '../../environments/environment';
 import { EventQuery, FilterProps } from '../../models/filters.schema';

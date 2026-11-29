@@ -2,11 +2,7 @@ import { HttpClient, httpResource } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { environment } from '../../environments/environment';
 import { isUUID } from '../../utils/validation';
-import {
-  Review,
-  ReviewList,
-  ReviewRequest,
-} from '../../models/review.schema';
+import { Review, ReviewList, ReviewRequest } from '../../models/review.schema';
 
 @Service()
 export class ReviewService {

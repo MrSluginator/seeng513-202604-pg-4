@@ -16,7 +16,7 @@ export const Sort = z.enum([
 export type Sort = z.infer<typeof Sort>;
 
 export const SORT_OPTIONS: MenuOption<Sort>[] = [
-  { value: 'rating', label: 'Rating'},
+  { value: 'rating', label: 'Rating' },
   { value: 'visits_count', label: 'Visits' },
   { value: 'price', label: 'Price' },
   { value: 'start_time', label: 'Start Time' },
@@ -24,7 +24,6 @@ export const SORT_OPTIONS: MenuOption<Sort>[] = [
   { value: 'date', label: 'Date Posted' },
   { value: 'title', label: 'Title' },
 ];
-
 
 export const FilterProps = z.object({
   sort: Sort.default('start_time'),
@@ -36,7 +35,9 @@ export const FilterProps = z.object({
   locations: z.array(Location).default([]),
   timeRange: z.object({ start: z.date(), end: z.date() }).optional(),
   priceRange: z.object({ lowest: z.number(), highest: z.number() }).optional(),
-  distanceRange: z.object({ nearest: z.number(), furthest: z.number() }).optional(),
+  distanceRange: z
+    .object({ nearest: z.number(), furthest: z.number() })
+    .optional(),
   minRating: z.number().min(0).max(5).optional(),
   query: z.string().optional(),
 });
@@ -47,7 +48,9 @@ export const DEFAULT_FILTERS = FilterProps.parse({});
 export const EventQuery = FilterProps.transform((f) => {
   const hasLocations = f.locations.length > 0;
   // map categories to tags for now
-  const categories: string[] = Category.options.filter(cat => f.categories[cat]);
+  const categories: string[] = Category.options.filter(
+    (cat) => f.categories[cat]
+  );
   const tags: string[] = f.tags.map((t) => t.slug).concat(categories);
   return {
     sort: f.sort === 'distance' && !hasLocations ? 'start_time' : f.sort,

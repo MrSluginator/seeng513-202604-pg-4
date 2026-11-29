@@ -75,8 +75,18 @@ const DETAIL_CHOICES: Record<
   months: {
     legend: 'Which months',
     options: [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ].map((label, i) => ({ value: i + 1, label })),
   },
 };
@@ -190,7 +200,9 @@ export class DatetimeInput {
   protected readonly formatTime = (h: number) => formatHour(h);
 
   // ---- recurrence state ----
-  protected readonly recurrencePattern = computed(() => this.value().recurrence_pattern);
+  protected readonly recurrencePattern = computed(
+    () => this.value().recurrence_pattern
+  );
   protected readonly isRecurring = computed(
     () => !NON_RECURRING.has(this.recurrencePattern())
   );

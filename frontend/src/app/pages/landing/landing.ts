@@ -75,7 +75,7 @@ export class Landing {
   private readonly feedSection =
     viewChild.required<ElementRef<HTMLElement>>('feedSection');
 
-  protected readonly sortOptions: MenuOption[] = SORT_OPTIONS
+  protected readonly sortOptions: MenuOption[] = SORT_OPTIONS;
 
   protected readonly search: SearchFn<Event> = async (query) => {
     const response = await this.eventApi.fetchEvents(this.filterSvc.filters());

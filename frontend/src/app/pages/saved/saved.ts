@@ -52,7 +52,7 @@ export class Saved {
         is_saved: this.savedEventApi.isSaved(info.event.id),
       })) || []
   );
-  protected readonly sortOptions: MenuOption[] = SORT_OPTIONS
+  protected readonly sortOptions: MenuOption[] = SORT_OPTIONS;
   protected sortLabel = signal<string>('');
 
   protected readonly search: SearchFn<Event> = async (query) => {

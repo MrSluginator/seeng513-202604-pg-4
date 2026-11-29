@@ -87,7 +87,7 @@ const makeEvent = (
     EventGrid,
     EventCard,
     Divider,
-    DatetimeInput
+    DatetimeInput,
   ],
   selector: 'f-testing',
   styleUrl: './testing.css',

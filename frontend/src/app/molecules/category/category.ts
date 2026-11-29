@@ -8,10 +8,7 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { Widget } from '../../atoms/widget/widget';
 import { IconName } from '../../atoms/icon/icons';
 import { ColorGroup } from '../../../models/types';
-import {
-  Category,
-  CategoryField,
-} from '../../../models/category.schema';
+import { Category, CategoryField } from '../../../models/category.schema';
 import { FormField } from '@angular/forms/signals';
 
 export interface CategoryConfig {

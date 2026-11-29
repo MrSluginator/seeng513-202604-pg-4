@@ -164,7 +164,7 @@
           [attr.data-invalid]="showError(form.time.end_time)"
         >
           <h3>Time</h3>
-          <f-datetime-input [formField]="form.time" mode="both"/>
+          <f-datetime-input [formField]="form.time" mode="both" />
           @if (showError(form.time.end_time)) {
             <small class="error" role="alert">{{
               firstError(form.time.end_time)

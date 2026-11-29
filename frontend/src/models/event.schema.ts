@@ -44,9 +44,7 @@ const processEvent = (raw: Record<string, unknown>) => {
   };
 };
 
-const flattenEvent = (
-  data: z.infer<typeof EventForm>
-) => {
+const flattenEvent = (data: z.infer<typeof EventForm>) => {
   const { time, price, location, tags, ...rest } = data;
   return {
     ...rest,

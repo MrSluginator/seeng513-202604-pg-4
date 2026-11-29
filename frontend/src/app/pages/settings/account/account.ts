@@ -4,10 +4,7 @@ import { Button } from '../../../atoms/button/button';
 import { Divider } from '../../../atoms/divider/divider';
 import { TextInput } from '../../../atoms/text-input/text-input';
 import { UserService } from '../../../services/user-service';
-import {
-  ProfileUpdate,
-  UserMe,
-} from '../../../../models/user.schema';
+import { ProfileUpdate, UserMe } from '../../../../models/user.schema';
 import {
   form,
   FormField,

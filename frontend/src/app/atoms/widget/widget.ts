@@ -30,17 +30,17 @@ export class Widget implements FormValueControl<boolean> {
   value = model(false);
   disabled = model(false);
 
-  protected bigget = computed(
-    () => ['top', 'bottom'].includes(this.iconPosition())
+  protected bigget = computed(() =>
+    ['top', 'bottom'].includes(this.iconPosition())
   );
 
-  protected iconFirst = computed(
-    () => ['top', 'left'].includes(this.iconPosition())
+  protected iconFirst = computed(() =>
+    ['top', 'left'].includes(this.iconPosition())
   );
 
   protected toggle(): void {
     if (!this.toggleable() || this.disabled()) return;
 
-    this.value.update(value => !value);
+    this.value.update((value) => !value);
   }
 }

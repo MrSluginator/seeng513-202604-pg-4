@@ -15,12 +15,12 @@ export class FilterService {
 
   readonly form = form(this._filters, (path) => {
     validateStandardSchema(path, FilterProps);
-  })
+  });
 
   /** Number of active filters, handy for a badge on the filter button. */
   readonly activeCount = computed(() => {
     const f = this._filters();
-    const categories = Category.options.filter(cat => f.categories[cat]);
+    const categories = Category.options.filter((cat) => f.categories[cat]);
     return (
       categories.length +
       f.tags.length +

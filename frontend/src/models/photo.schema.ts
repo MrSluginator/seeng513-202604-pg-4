@@ -10,7 +10,7 @@ export const Photo = z.object({
 export const PhotoUpload = z.object({
   url: z.string(),
   is_cover: z.boolean().default(false),
-})
+});
 
 export type Photo = z.infer<typeof Photo>;
 export type PhotoUpload = z.infer<typeof PhotoUpload>;
