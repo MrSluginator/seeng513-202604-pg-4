@@ -13,17 +13,32 @@ from db.database import get_db
 from db.models.tag import Tag
 from db.models.user import User
 from db.models.user_preferred_tag import UserPreferredTag
+from db.models.user_settings import UserSettings
 from deps import get_current_user
 from schemas import TagSummary
 
 logger = logging.getLogger("flare.users")
-
 router = APIRouter(tags=["users"])
+SETTINGS_FIELDS = ("profile_picture_url", "social_links")
+
+
+def _me(db: Session, user: User) -> UserMe:
+    """The account plus the profile details kept in user_settings."""
+    me = UserMe.model_validate(user)
+    settings = db.get(UserSettings, user.id)
+    if settings is not None:
+        me.profile_picture_url = settings.profile_picture_url
+        me.social_links = {
+            k: v for k, v in (settings.social_links or {}).items() if isinstance(v, str)
+        }
+    return me
 
 
 @router.get("/me", response_model=UserMe)
-def read_me(user: User = Depends(get_current_user)) -> UserMe:
-    return UserMe.model_validate(user)
+def read_me(
+    user: User = Depends(get_current_user), db: Session = Depends(get_db)
+) -> UserMe:
+    return _me(db, user)
 
 
 @router.get("/users/{user_id}/sparks", response_model=SparkSummary)
@@ -47,6 +62,7 @@ def update_me(
 ) -> UserMe:
     """Change your username or phone number. Send only what you want to change."""
     changes = payload.model_dump(exclude_unset=True)
+    changed_fields = list(changes)
 
     if "username" in changes:
         if changes["username"] is None:
@@ -60,16 +76,27 @@ def update_me(
         if taken is not None:
             raise HTTPException(status_code=409, detail="Username already in use")
 
+    setting_changes = {n: changes.pop(n) for n in SETTINGS_FIELDS if n in changes}
+
     for name, value in changes.items():
         setattr(user, name, value)
+
+    if setting_changes:
+        settings = db.get(UserSettings, user.id)
+        if settings is None:
+            settings = UserSettings(user_id=user.id)
+            db.add(settings)
+        for name, value in setting_changes.items():
+            setattr(settings, name, value)
+
     try:
         db.commit()
     except IntegrityError:
         db.rollback()
         raise HTTPException(status_code=409, detail="Username already in use")
     db.refresh(user)
-    logger.info("profile updated: user=%s fields=%s", user.id, ",".join(changes))
-    return UserMe.model_validate(user)
+    logger.info("profile updated: user=%s fields=%s", user.id, ",".join(changed_fields))
+    return _me(db, user)
 
 
 def _preferred_tags(db: Session, user: User) -> list[TagSummary]:
