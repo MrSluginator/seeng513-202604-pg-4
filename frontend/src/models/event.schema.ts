@@ -2,7 +2,7 @@ import { Patch } from './../utils/format';
 import { z } from 'zod';
 import { Location } from './location.schema';
 import { Time } from './time.schema';
-import { Photo } from './photo.schema';
+import { Photo, PhotoUpload } from './photo.schema';
 import { Tag } from './tag.schema';
 import { Decimal } from './types';
 import { Price } from './price.schema';
@@ -110,7 +110,7 @@ export const EventForm = z.object({
   price: Price,
   location: Location,
   tags: z.array(Tag),
-  photos: z.array(Photo).max(10),
+  photos: z.array(PhotoUpload).min(1).max(10),
 });
 
 export const EventCreate = EventForm.transform(flattenEvent);

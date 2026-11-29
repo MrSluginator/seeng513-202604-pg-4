@@ -14,7 +14,10 @@ import { Slider, SliderValue } from '../../atoms/slider/slider';
 import { TextInput } from '../../atoms/text-input/text-input';
 import { ToggleButton } from '../../atoms/toggle-button/toggle-button';
 
-export type RangeFilterValue = Range<number> | null;
+/** An object that holds the range under two keys, e.g. { price_min, price_max, currency }. */
+export type RangeObject = Record<string, unknown>;
+
+export type RangeFilterValue = Range<number> | RangeObject | null;
 
 @Component({
   selector: 'f-range-filter',
@@ -33,6 +36,15 @@ export class RangeFilter implements FormValueControl<RangeFilterValue> {
   readonly highLabel = input.required<string>();
   readonly format = input.required<(value: number) => string>();
 
+  readonly showToggle = input(true);
+
+  /**
+   * Object mode: bind the whole object (e.g. [formField]="form.price") and name
+   * the two keys that hold the range. Other keys, like currency, are preserved.
+   */
+  readonly lowKey = input<string>();
+  readonly highKey = input<string>();
+
   // Slider config
   readonly rangeMin = input.required<number>();
   readonly rangeMax = input.required<number>();
@@ -44,8 +56,14 @@ export class RangeFilter implements FormValueControl<RangeFilterValue> {
   readonly labelsPosition = input<'bottom' | 'top'>('bottom');
   readonly sliderLabel = input('Range');
 
-  /** The filter is on whenever there is a value. */
-  protected readonly enabled = computed(() => this.value() !== null);
+  private readonly objectMode = computed(
+    () => !!this.lowKey() && !!this.highKey()
+  );
+
+  /** On whenever there is a value, or always when there is no toggle. */
+  protected readonly enabled = computed(
+    () => !this.showToggle() || this.value() !== null
+  );
 
   /** The range shown on the slider. It survives toggling the filter off. */
   protected readonly range = linkedSignal<Range<number>>(
@@ -61,18 +79,38 @@ export class RangeFilter implements FormValueControl<RangeFilterValue> {
   protected readonly highText = computed(() => this.format()(this.range()[1]));
 
   constructor() {
-    // Replaces writeValue: when the form sets a range, show it on the slider.
+    // Replaces writeValue: when the form sets a value, show it on the slider.
     // A null value leaves the last range in place, as before.
     effect(() => {
-      const v = this.value();
-      if (v) this.range.set([v[0], v[1]]);
+      const r = this.read(this.value());
+      if (r) this.range.set(r);
     });
+  }
+
+  /** Pull [low, high] out of the value, whichever shape it has. */
+  private read(v: RangeFilterValue): Range<number> | null {
+    if (!v) return null;
+    if (Array.isArray(v)) return [v[0], v[1]];
+    const lk = this.lowKey();
+    const hk = this.highKey();
+    if (!lk || !hk) return null;
+    return [Number(v[lk]), Number(v[hk])];
+  }
+
+  /** Build the new value from a range, keeping other keys in object mode. */
+  private write(r: Range<number>): RangeFilterValue {
+    const lk = this.lowKey();
+    const hk = this.highKey();
+    if (!lk || !hk) return r;
+    const current = this.value();
+    const rest = current && !Array.isArray(current) ? current : {};
+    return { ...rest, [lk]: r[0], [hk]: r[1] };
   }
 
   protected handleToggle(next: boolean): void {
     if (this.disabled()) return;
 
-    this.value.set(next ? this.range() : null);
+    this.value.set(next ? this.write(this.range()) : null);
     this.touched.set(true);
   }
 
@@ -81,7 +119,7 @@ export class RangeFilter implements FormValueControl<RangeFilterValue> {
     if (typeof next === 'number' || this.disabled()) return;
 
     this.range.set(next);
-    if (this.enabled()) this.value.set(next);
+    if (this.enabled()) this.value.set(this.write(next));
     this.touched.set(true);
   }
 }

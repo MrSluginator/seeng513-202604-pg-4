@@ -1,41 +1,93 @@
-<form class="page" (submit)="create()">
+<form class="page" novalidate (submit)="$event.preventDefault(); create()">
   <main class="main">
     <div class="row">
-      <section class="field f-upload">
-        <h3>Upload Images</h3>
-        <label class="dropzone" [attr.data-invalid]="showError('images')">
-          <f-icon name="plus" color="p2" size="xl" />
-          <small>Drop images here or click to browse</small>
+      <!-- TODO(signal-forms): photos are URLs now, so the file dropzone is gone.
+           If you want real file uploads instead, say so: it needs FormData + the
+           multipart endpoint, and the model would hold File objects. -->
+      <section
+        class="field f-upload"
+        [attr.data-invalid]="showError(form.photos)"
+      >
+        <h3>Photos</h3>
+        <div class="url-add">
           <input
-            type="file"
-            accept="image/*"
-            multiple
-            hidden
-            (change)="onFiles($any($event.target).files)"
+            #photoUrl
+            type="url"
+            placeholder="Paste an image URL..."
+            (keydown.enter)="
+              $event.preventDefault();
+              addPhoto(photoUrl.value);
+              photoUrl.value = ''
+            "
           />
-        </label>
-        @if (showError('images')) {
-          <small class="error" role="alert">Add at least one image.</small>
+          <f-button
+            type="button"
+            text="Add"
+            (clicked)="addPhoto(photoUrl.value); photoUrl.value = ''"
+          />
+        </div>
+        @if (showError(form.photos)) {
+          <small class="error" role="alert">{{
+            firstError(form.photos)
+          }}</small>
         }
       </section>
 
       <div class="title-desc">
-        <section class="field f-title">
+        <section
+          class="field f-title"
+          [attr.data-invalid]="showError(form.title)"
+        >
           <label for="title"><h3>Event Title</h3></label>
+          <!-- TODO(signal-forms): f-text-input must implement FormValueControl<string>
+               (value = model<string>()) or be a ControlValueAccessor. -->
           <f-text-input
             id="title"
             [formField]="form.title"
             placeholder="Name the event..."
           />
+          @if (showError(form.title)) {
+            <small class="error" role="alert">{{
+              firstError(form.title)
+            }}</small>
+          }
         </section>
-        <section class="field f-desc">
+
+        <!-- NEW: the model has a required `summary`, but the old template had no input for it. -->
+        <section
+          class="field f-summary"
+          [attr.data-invalid]="showError(form.summary)"
+        >
+          <label for="summary"><h3>Summary</h3></label>
+          <f-text-input
+            id="summary"
+            [formField]="form.summary"
+            placeholder="One line that sells the event..."
+          />
+          @if (showError(form.summary)) {
+            <small class="error" role="alert">{{
+              firstError(form.summary)
+            }}</small>
+          }
+        </section>
+
+        <section
+          class="field f-desc"
+          [attr.data-invalid]="showError(form.description)"
+        >
           <label for="description"><h3>Event Description</h3></label>
+          <!-- TODO(signal-forms): same as f-text-input, for f-text-field -->
           <f-text-field
             id="description"
             [formField]="form.description"
             placeholder="Describe your event here..."
             rows="4"
           />
+          @if (showError(form.description)) {
+            <small class="error" role="alert">{{
+              firstError(form.description)
+            }}</small>
+          }
         </section>
       </div>
     </div>
@@ -44,20 +96,20 @@
 
     <!-- Row 2 -->
     <div class="row">
-      <section
-        class="field f-category"
-        [attr.data-invalid]="showError('category')"
-      >
+      <!-- TODO(signal-forms): f-all-categories takes [form] as a FormGroup today.
+           Change its input to FieldTree<Record<CategoryName, boolean>> and inside it
+           bind each checkbox with [formField]="form[c]".
+           Categories only drive tag suggestions (the API has no category field),
+           so they live in their own small form, not in EventForm. The old
+           "Pick a category" error is removed because nothing validated it. -->
+      <section class="field f-category">
         <h3>Category</h3>
         <div class="all-categories">
           <f-all-categories [form]="categoryForm" />
         </div>
-        @if (showError('category')) {
-          <small class="error" role="alert">Pick a category.</small>
-        }
       </section>
 
-      <section class="field f-tags" [attr.data-invalid]="showError('tags')">
+      <section class="field f-tags" [attr.data-invalid]="showError(form.tags)">
         <div class="tags-head">
           <h3>Tags</h3>
           <f-search-bar
@@ -82,7 +134,7 @@
               <f-widget [text]="t.name" icon="times" (clicked)="removeTag(t)" />
             }
             @for (t of suggestedTags(); track t.slug) {
-              @if (!selectedTags().includes(t)) {
+              @if (!isSelected(t)) {
                 <f-widget
                   class="suggested"
                   [text]="t.name"
@@ -99,8 +151,8 @@
             <p>Please select a minimum of 3 tags.</p>
           }
         </div>
-        @if (showError('tags')) {
-          <small class="error" role="alert">Select at least 3 tags.</small>
+        @if (showError(form.tags)) {
+          <small class="error" role="alert">{{ firstError(form.tags) }}</small>
         }
       </section>
     </div>
@@ -110,24 +162,36 @@
     <!-- Row 3 -->
     <div class="row">
       <div class="time-price-location">
-        <section class="field f-time">
-          <label for="time"><h3>Time</h3></label>
-          <f-range-filter
-            id="time"
-            [formField]="form.time"
-            [rangeMin]="0"
-            [rangeMax]="24"
-            [step]="0.5"
-            lowLabel="Start Time"
-            highLabel="End Time"
-            [format]="(x) => `${x}`"
-          />
+        <!-- TODO(signal-forms): time is { start_time, end_time } (Dates) now, not a
+             [low, high] hour tuple, so f-range-filter no longer fits. Uses a NEW
+             f-datetime-input (FormValueControl<Date>, code from earlier). -->
+        <section
+          class="field f-time"
+          [attr.data-invalid]="showError(form.time.end_time)"
+        >
+          <h3>Time</h3>
+          <f-datetime-input [formField]="form.time" mode="both"/>
+          @if (showError(form.time.end_time)) {
+            <small class="error" role="alert">{{
+              firstError(form.time.end_time)
+            }}</small>
+          }
         </section>
-        <section class="field f-price">
-          <label for="price"><h3>Price</h3></label>
+
+        <!-- TODO(signal-forms): price is { price_min, price_max, currency } now.
+             Plain number inputs for now. To bring the slider back, change
+             f-range-filter to two inputs: low = model<number>(), high = model<number>(),
+             and bind them to form.price.price_min / price_max. -->
+        <section
+          class="field f-price"
+          [attr.data-invalid]="showError(form.price)"
+        >
+          <h3>Price ({{ model().price.currency }})</h3>
           <f-range-filter
-            id="price"
             [formField]="form.price"
+            lowkey="price_min"
+            highkey="price_max"
+            [showToggle]="false"
             [rangeMin]="0"
             [rangeMax]="100"
             [step]="1"
@@ -135,36 +199,60 @@
             highLabel="Highest Price"
             [format]="(x) => `${x}`"
           />
+          @if (showError(form.price)) {
+            <small class="error" role="alert">{{
+              firstError(form.price.price_max)
+            }}</small>
+          }
         </section>
-        <section class="field f-location">
+
+        <!-- TODO(signal-forms): location is { name, latitude, longitude }. This only
+             fills `name`; latitude and longitude stay 0,0 and get sent to the API.
+             You need geocoding or a map picker to set them. -->
+        <section
+          class="field f-location"
+          [attr.data-invalid]="showError(form.location.name)"
+        >
           <label for="location"><h3>Location</h3></label>
           <f-text-input
             id="location"
-            [formField]="form.location"
+            [formField]="form.location.name"
             placeholder="Event location"
           />
+          @if (showError(form.location.name)) {
+            <small class="error" role="alert">{{
+              firstError(form.location.name)
+            }}</small>
+          }
         </section>
       </div>
 
       <section
         class="field f-cover"
-        [attr.data-invalid]="showError('coverImageId')"
+        [attr.data-invalid]="showError(form.photos)"
       >
         <h3>Cover Image</h3>
         <small>Select which image appears on the default card</small>
         <div class="photos">
-          @for (photo of images(); track photo.id) {
-            <button
-              type="button"
-              class="photo"
-              [class.selected]="photo.is_cover"
-              (click)="setCover(photo)"
-              [attr.aria-pressed]="photo.is_cover"
-            >
-              <img [src]="photo.url" alt="" />
-            </button>
+          @for (photo of photos(); track photo.url) {
+            <div class="photo-wrap">
+              <button
+                type="button"
+                class="photo"
+                [class.selected]="photo.is_cover"
+                (click)="setCover(photo.url)"
+                [attr.aria-pressed]="photo.is_cover"
+              >
+                <img [src]="photo.url" alt="" />
+              </button>
+              <f-button
+                type="button"
+                icon="times"
+                (clicked)="removePhoto(photo.url)"
+              />
+            </div>
           } @empty {
-            <p>Your uploaded images will appear here</p>
+            <p>Your added images will appear here</p>
           }
         </div>
       </section>

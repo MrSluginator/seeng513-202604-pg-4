@@ -8,8 +8,6 @@ export const Photo = z.object({
 });
 
 export const PhotoUpload = z.object({
-  id: z.guid(),
-  file: z.file(),
   url: z.string(),
   is_cover: z.boolean().default(false),
 })
