@@ -1,4 +1,4 @@
-import { FieldState, FieldTree } from '@angular/forms/signals';
+import { Field, FieldState, FieldTree } from '@angular/forms/signals';
 import { z } from 'zod';
 
 export const Category = z.enum([
@@ -22,4 +22,4 @@ export const CategoryModel = z.object({
 export type Category = z.infer<typeof Category>;
 export type CategoryModel = z.infer<typeof CategoryModel>;
 export type CategoryForm = FieldTree<CategoryModel, string, 'writable'>;
-export type CategoryField = FieldState<boolean, string | number>;
+export type CategoryField = Field<boolean, string | number>;

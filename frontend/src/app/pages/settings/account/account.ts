@@ -1,11 +1,10 @@
 import { Component, effect, inject, signal } from '@angular/core';
-import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { ReactiveFormsModule } from '@angular/forms';
 import { Button } from '../../../atoms/button/button';
 import { Divider } from '../../../atoms/divider/divider';
 import { TextInput } from '../../../atoms/text-input/text-input';
 import { UserService } from '../../../services/user-service';
 import {
-  AccountType,
   ProfileUpdate,
   UserMe,
 } from '../../../../models/user.schema';

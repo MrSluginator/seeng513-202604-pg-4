@@ -1,11 +1,11 @@
 import { Component, input } from '@angular/core';
 import { CategoryWidget } from './category';
-import { FieldTree } from '@angular/forms/signals';
-import { Category, CategoryField, CategoryForm, CategoryModel } from '../../../models/category.schema';
+import { Category, CategoryForm } from '../../../models/category.schema';
+import { ReactiveFormsModule } from '@angular/forms';
 
 @Component({
   selector: 'f-all-categories',
-  imports: [CategoryWidget],
+  imports: [CategoryWidget, ReactiveFormsModule],
   templateUrl: './all-categories.html',
   host: { style: 'display: contents' },
 })

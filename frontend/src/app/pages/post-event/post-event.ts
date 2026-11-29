@@ -30,7 +30,6 @@ import {
   EventForm,
 } from '../../../models/event.schema';
 import { Widget } from '../../atoms/widget/widget';
-import { Icon } from '../../atoms/icon/icon';
 import { TextField } from '../../atoms/text-field/text-field';
 import { DatetimeInput } from '../../molecules/datetime-input/datetime-input';
 import { scoreTagRelevance } from '../../../utils/search-score';
@@ -59,7 +58,6 @@ const SUGGESTED_TAGS: Record<Category, Tag[]> = {
     EventCard,
     Button,
     Widget,
-    Icon,
     SearchResultTemplate,
     RangeFilter,
   ],

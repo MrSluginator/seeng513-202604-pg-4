@@ -11,9 +11,8 @@ import { ColorGroup } from '../../../models/types';
 import {
   Category,
   CategoryField,
-  CategoryForm,
 } from '../../../models/category.schema';
-import { FieldState } from '@angular/forms/signals';
+import { FormField } from '@angular/forms/signals';
 
 export interface CategoryConfig {
   text: string;
@@ -32,7 +31,7 @@ export const CATEGORY_CONFIG = {
 
 @Component({
   selector: 'f-category',
-  imports: [Widget, ReactiveFormsModule],
+  imports: [Widget, ReactiveFormsModule, FormField],
   templateUrl: './category.html',
   styleUrl: './category.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
