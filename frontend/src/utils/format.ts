@@ -49,6 +49,9 @@ export function formatNumber(reviews: number): string {
 
 export type Patch<T> = { [K in keyof T]?: NonNullable<T[K]> };
 
+const same = (a: unknown, b: unknown) =>
+  a === b || JSON.stringify(a) === JSON.stringify(b);
+
 export function toPatch<T extends object>(
   value: T,
   initial?: Partial<T> | null
@@ -58,7 +61,7 @@ export function toPatch<T extends object>(
   for (const key of Object.keys(value) as (keyof T)[]) {
     const next = value[key];
     if (next === null || next === undefined) continue;
-    if (initial && initial[key] === next) continue;
+    if (initial && same(initial[key], next)) continue;
 
     patch[key] = next as NonNullable<T[typeof key]>;
   }

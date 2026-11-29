@@ -4,9 +4,9 @@ import { environment } from '../../environments/environment';
 import { isUUID } from '../../utils/validation';
 import {
   Review,
-  ReviewListSchema,
+  ReviewList,
   ReviewRequest,
-  ReviewSchema,
+  Review,
 } from '../../models/review.schema';
 
 @Service()
@@ -17,7 +17,7 @@ export class ReviewService {
   getReview(id: () => string) {
     return httpResource(
       () => (isUUID(id()) ? `${this.base}/${id()}` : undefined),
-      { parse: ReviewSchema.parse }
+      { parse: Review.parse }
     );
   }
 
@@ -31,7 +31,7 @@ export class ReviewService {
             }
           : undefined,
       {
-        parse: ReviewListSchema.parse,
+        parse: ReviewList.parse,
         defaultValue: { total: 0, items: [] },
       }
     );

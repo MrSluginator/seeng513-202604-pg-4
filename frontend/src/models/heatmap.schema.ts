@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const HeatPointSchema = z.object({
+export const HeatPoint = z.object({
   event_id: z.string(),
   title: z.string(),
   latitude: z.number(),
@@ -10,15 +10,15 @@ export const HeatPointSchema = z.object({
   venue: z.string().nullable(),
 });
 
-export const HeatmapResponseSchema = z.object({
+export const HeatmapResponse = z.object({
   hour: z.number().int().min(0).max(23),
   day: z.number().int().min(0).max(6),
   generated_at: z.iso.datetime({ offset: true }).transform((s) => new Date(s)),
-  points: z.array(HeatPointSchema),
+  points: z.array(HeatPoint),
 });
 
-export type HeatPoint = z.infer<typeof HeatPointSchema>;
-export type HeatmapResponse = z.infer<typeof HeatmapResponseSchema>;
+export type HeatPoint = z.infer<typeof HeatPoint>;
+export type HeatmapResponse = z.infer<typeof HeatmapResponse>;
 
 export interface HeatmapQuery {
   hour: number;

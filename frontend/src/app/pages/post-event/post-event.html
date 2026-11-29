@@ -1,5 +1,5 @@
-<form class="page" [formGroup]="form" (ngSubmit)="submit()" novalidate>
-  <div class="main">
+<form class="page" (submit)="create()">
+  <main class="main">
     <div class="row">
       <section class="field f-upload">
         <h3>Upload Images</h3>
@@ -21,25 +21,21 @@
 
       <div class="title-desc">
         <section class="field f-title">
-          <h3>Event Title</h3>
+          <label for="title"><h3>Event Title</h3></label>
           <f-text-input
-            formControlName="title"
+            id="title"
+            [formField]="form.title"
             placeholder="Name the event..."
           />
-          @if (showError('title')) {
-            <small class="error" role="alert">Give your event a title.</small>
-          }
         </section>
         <section class="field f-desc">
-          <h3>Event Description</h3>
+          <label for="description"><h3>Event Description</h3></label>
           <f-text-field
-            formControlName="description"
+            id="description"
+            [formField]="form.description"
             placeholder="Describe your event here..."
             rows="4"
           />
-          @if (showError('description')) {
-            <small class="error" role="alert">Add a description.</small>
-          }
         </section>
       </div>
     </div>
@@ -115,9 +111,10 @@
     <div class="row">
       <div class="time-price-location">
         <section class="field f-time">
-          <h3>Time</h3>
+          <label for="time"><h3>Time</h3></label>
           <f-range-filter
-            formControlName="time"
+            id="time"
+            [formField]="form.time"
             [rangeMin]="0"
             [rangeMax]="24"
             [step]="0.5"
@@ -127,9 +124,10 @@
           />
         </section>
         <section class="field f-price">
-          <h3>Price</h3>
+          <label for="price"><h3>Price</h3></label>
           <f-range-filter
-            formControlName="price"
+            id="price"
+            [formField]="form.price"
             [rangeMin]="0"
             [rangeMax]="100"
             [step]="1"
@@ -139,14 +137,12 @@
           />
         </section>
         <section class="field f-location">
-          <h3>Location</h3>
+          <label for="location"><h3>Location</h3></label>
           <f-text-input
-            formControlName="location"
+            id="location"
+            [formField]="form.location"
             placeholder="Event location"
           />
-          @if (showError('location')) {
-            <small class="error" role="alert">Add a location.</small>
-          }
         </section>
       </div>
 
@@ -173,7 +169,7 @@
         </div>
       </section>
     </div>
-  </div>
+  </main>
 
   <aside class="side">
     <f-button class="post" text="Post event" type="submit" />

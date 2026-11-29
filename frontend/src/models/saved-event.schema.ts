@@ -1,12 +1,11 @@
 import { z } from 'zod';
 import { Event } from './event.schema';
-import { IsoDate } from './types';
 
 export const SavedEvent = z.object({
   event: Event,
   user_visits: z.int(),
-  created_at: IsoDate,
-  updated_at: IsoDate,
+  created_at: z.date(),
+  updated_at: z.date(),
 });
 
 export const SavedEventList = z.object({

@@ -9,7 +9,7 @@ import {
 } from '../../models/event.schema';
 import {
   HeatmapQuery,
-  HeatmapResponseSchema,
+  HeatmapResponse,
 } from '../../models/heatmap.schema';
 import { isUUID } from '../../utils/validation';
 import { environment } from '../../environments/environment';
@@ -161,7 +161,7 @@ export class EventService {
         };
       },
       {
-        parse: HeatmapResponseSchema.parse,
+        parse: HeatmapResponse.parse,
       }
     );
   }

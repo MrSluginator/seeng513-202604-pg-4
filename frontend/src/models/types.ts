@@ -46,10 +46,6 @@ export type ColorGroup = 'p' | 's' | 'n' | 't' | 'o' | 'y' | 'g' | 'b';
 
 export type Range<T> = [T, T];
 
-export const IsoDate = z.iso
-  .datetime({ local: true, offset: true })
-  .transform((s) => new Date(/(Z|[+-]\d{2}:\d{2})$/.test(s) ? s : `${s}Z`));
-
 export const Decimal = z
   .union([z.number(), z.string().regex(/^-?\d+(\.\d+)?$/)])
   .transform(Number);
