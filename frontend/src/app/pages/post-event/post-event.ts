@@ -29,19 +29,16 @@ import {
   EventDetail,
   EventForm,
 } from '../../../models/event.schema';
-import {
-  categoriesList,
-  CategoryName,
-} from '../../molecules/category/categories';
 import { Widget } from '../../atoms/widget/widget';
 import { Icon } from '../../atoms/icon/icon';
 import { TextField } from '../../atoms/text-field/text-field';
-// TODO(signal-forms): NEW component, FormValueControl<Date> (code from earlier).
 import { DatetimeInput } from '../../molecules/datetime-input/datetime-input';
 import { scoreTagRelevance } from '../../../utils/search-score';
 import { EventService } from '../../services/event-service';
+import { Category } from '../../../models/category.schema';
+import { RangeFilter } from '../../molecules/range-filter/range-filter';
 
-const SUGGESTED_TAGS: Record<CategoryName, Tag[]> = {
+const SUGGESTED_TAGS: Record<Category, Tag[]> = {
   food: [],
   sights: [],
   events: [],
@@ -64,7 +61,7 @@ const SUGGESTED_TAGS: Record<CategoryName, Tag[]> = {
     Widget,
     Icon,
     SearchResultTemplate,
-    // RangeFilter removed: time and price no longer use it (see template TODOs)
+    RangeFilter,
   ],
   selector: 'f-post-event',
   styleUrl: './post-event.css',
@@ -95,6 +92,14 @@ export class PostEvent {
     location: { name: '', latitude: 0, longitude: 0 },
     tags: [],
     photos: [],
+    categories: {
+      food: false,
+      sights: false,
+      activities: false,
+      nightlife: false,
+      events: false,
+      other: false,
+    },
   });
 
   /** All validation lives in the zod schema; no per-field rules here. */
@@ -102,25 +107,15 @@ export class PostEvent {
     validateStandardSchema(path, EventForm);
   });
 
-  /** Categories only drive tag suggestions, so they're a separate small form. */
-  protected readonly categoryModel = signal(
-    Object.fromEntries(categoriesList.map((c) => [c, false])) as Record<
-      CategoryName,
-      boolean
-    >
-  );
-  // TODO(signal-forms): AllCategories needs its [form] input changed to
-  // FieldTree<Record<CategoryName, boolean>> (see template).
-  protected readonly categoryForm = form(this.categoryModel);
-
   readonly previewOpen = signal(false); // mobile "Preview post" toggle
 
   readonly photos = computed(() => this.model().photos);
   readonly selectedTags = computed(() => this.model().tags);
   readonly suggestedTags = computed(() => {
-    const cats = this.categoryModel();
-    const cat = categoriesList.find((c) => cats[c]);
-    return cat ? SUGGESTED_TAGS[cat] : [];
+    const cats = this.model().categories;
+    return Category.options
+      .filter((cat) => cats[cat])
+      .flatMap((cat) => SUGGESTED_TAGS[cat]);
   });
 
   readonly preview = computed<EventDetail>(() => {
@@ -206,9 +201,7 @@ export class PostEvent {
   toggleTag(t: Tag) {
     const cur = this.form.tags().value();
     this.setTags(
-      this.isSelected(t)
-        ? cur.filter((x) => x.slug !== t.slug)
-        : [...cur, t]
+      this.isSelected(t) ? cur.filter((x) => x.slug !== t.slug) : [...cur, t]
     );
   }
 
@@ -230,12 +223,20 @@ export class PostEvent {
 
   protected searchTags: SearchFn<Tag> = async (query) => {
     const response = await this.eventApi.fetchTags();
-    return response
-      .filter((tag) => scoreTagRelevance(tag, query) > 0)
-      // best match first (the old code sorted ascending)
-      .sort((a, b) => scoreTagRelevance(b, query) - scoreTagRelevance(a, query))
-      .map((tag) => ({ label: tag.name, value: tag }));
+    return (
+      response
+        .filter((tag) => scoreTagRelevance(tag, query) > 0)
+        // best match first (the old code sorted ascending)
+        .sort(
+          (a, b) => scoreTagRelevance(b, query) - scoreTagRelevance(a, query)
+        )
+        .map((tag) => ({ label: tag.name, value: tag }))
+    );
   };
+
+  protected formatPrice(price: number): string {
+    return `$${price}`;
+  }
 
   // ---- submit ----
   create() {

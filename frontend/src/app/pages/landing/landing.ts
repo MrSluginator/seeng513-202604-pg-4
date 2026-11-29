@@ -2,13 +2,10 @@ import { Sort } from '../../../models/filters.schema';
 import {
   Component,
   computed,
-  effect,
   ElementRef,
   inject,
   viewChild,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormControl, FormGroup } from '@angular/forms';
 import { Router } from '@angular/router';
 import { EventGrid } from '../../components/event-grid/event-grid';
 import { FilterService } from '../../services/filter-service';
@@ -30,11 +27,6 @@ import {
 } from '../../molecules/search-bar/search-bar';
 import { Footer } from '../../components/footer/footer';
 import { AllCategories } from '../../molecules/category/all-categories';
-import {
-  categoriesList,
-  CategoryForm,
-  CategoryName,
-} from '../../molecules/category/categories';
 import { Event } from '../../../models/event.schema';
 import { SavedEventService } from '../../services/saved-event-service';
 import { scoreEventRelevance } from '../../../utils/search-score';
@@ -95,32 +87,7 @@ export class Landing {
       .map((event) => ({ label: event.title, value: event }));
   };
 
-  protected readonly categoryForm: CategoryForm = (() => {
-    const selected = new Set(this.filterSvc.filters().categories);
-    const controls = {} as Record<CategoryName, FormControl<boolean>>;
-    for (const c of categoriesList) {
-      controls[c] = new FormControl(selected.has(c), { nonNullable: true });
-    }
-    return new FormGroup(controls);
-  })();
-
   constructor() {
-    // form -> filters
-    this.categoryForm.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
-      const raw = this.categoryForm.getRawValue();
-      const categories = categoriesList.filter((c) => raw[c]);
-      this.filterSvc.patch({ categories });
-      this.scrollToFeed();
-    });
-
-    // filters -> form (so the filter dialog or reset() updates the chips too)
-    effect(() => {
-      const selected = new Set(this.filterSvc.filters().categories);
-      const value = {} as Record<CategoryName, boolean>;
-      for (const c of categoriesList) value[c] = selected.has(c);
-      this.categoryForm.setValue(value, { emitEvent: false });
-    });
-
     this.navbarSvc.setSearch<Event>({
       placeholder: 'Search events...',
       search: this.search,

@@ -17,15 +17,16 @@ export const HeatmapResponse = z.object({
   points: z.array(HeatPoint),
 });
 
+export const HeatmapQuery = z.object({
+  hour: z.number(),
+  day: z.number().optional(),
+  min_lat: z.number().optional(),
+  max_lat: z.number().optional(),
+  min_lng: z.number().optional(),
+  max_lng: z.number().optional(),
+  limit: z.number().optional(),
+});
+
 export type HeatPoint = z.infer<typeof HeatPoint>;
 export type HeatmapResponse = z.infer<typeof HeatmapResponse>;
-
-export interface HeatmapQuery {
-  hour: number;
-  day?: number;
-  min_lat?: number;
-  max_lat?: number;
-  min_lng?: number;
-  max_lng?: number;
-  limit?: number;
-}
+export type HeatmapQuery = z.infer<typeof HeatmapQuery>;

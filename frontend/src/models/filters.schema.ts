@@ -1,8 +1,8 @@
 import { z } from 'zod';
-import { categoriesList } from '../app/molecules/category/categories';
 import { Location } from './location.schema';
 import { Tag } from './tag.schema';
 import { MenuOption } from '../app/molecules/menu-button/menu-button';
+import { Category, CategoryModel } from './category.schema';
 
 export const Sort = z.enum([
   'rating',
@@ -31,7 +31,7 @@ export const FilterProps = z.object({
   sortDirection: z.enum(['asc', 'desc']).default('desc'),
   limit: z.number().int().min(1).max(100).default(20),
   offset: z.number().int().min(0).default(0),
-  categories: z.array(z.enum(categoriesList)).default([]),
+  categories: CategoryModel,
   tags: z.array(Tag).default([]),
   locations: z.array(Location).default([]),
   timeRange: z.object({ start: z.date(), end: z.date() }).optional(),
@@ -46,14 +46,16 @@ export const DEFAULT_FILTERS = FilterProps.parse({});
 
 export const EventQuery = FilterProps.transform((f) => {
   const hasLocations = f.locations.length > 0;
+  // map categories to tags for now
+  const categories: string[] = Category.options.filter(cat => f.categories[cat]);
+  const tags: string[] = f.tags.map((t) => t.slug).concat(categories);
   return {
     sort: f.sort === 'distance' && !hasLocations ? 'start_time' : f.sort,
     order: f.sortDirection,
     limit: f.limit,
     offset: f.offset,
     q: f.query?.trim() || undefined,
-    category: f.categories.length ? f.categories : undefined,
-    tag: f.tags.length ? f.tags.map((t) => t.slug) : undefined,
+    tag: tags.length ? tags : undefined,
     location: hasLocations
       ? f.locations.map((l) => `${l.latitude},${l.longitude}`)
       : undefined,
@@ -66,4 +68,4 @@ export const EventQuery = FilterProps.transform((f) => {
     min_rating: f.minRating,
   };
 });
-export type EventQuery = z.infer<typeof EventQuery>;   // the wire shape, inferred
+export type EventQuery = z.infer<typeof EventQuery>;

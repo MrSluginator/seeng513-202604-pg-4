@@ -10,7 +10,6 @@ import { FormValueControl } from '@angular/forms/signals';
 import { Range } from '../../../models/types';
 import { RecurrencePattern, Time } from '../../../models/time.schema';
 import { Slider, SliderValue } from '../../atoms/slider/slider';
-// TODO: adjust this path to wherever MenuButton lives in your project
 import { MenuButton, MenuOption } from '../menu-button/menu-button';
 
 // ---- date helpers (all local time) ----
@@ -109,7 +108,7 @@ const EMPTY_TIME: Time = {
   styleUrl: './datetime-input.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class DatetimeInput implements FormValueControl<Time> {
+export class DatetimeInput {
   // Form-control contract: [formField]="form.time" or [(value)]
   readonly value = model<Time>(EMPTY_TIME);
   readonly touched = model(false);
@@ -191,12 +190,12 @@ export class DatetimeInput implements FormValueControl<Time> {
   protected readonly formatTime = (h: number) => formatHour(h);
 
   // ---- recurrence state ----
-  protected readonly pattern = computed(() => this.value().recurrence_pattern);
+  protected readonly recurrencePattern = computed(() => this.value().recurrence_pattern);
   protected readonly isRecurring = computed(
-    () => !NON_RECURRING.has(this.pattern())
+    () => !NON_RECURRING.has(this.recurrencePattern())
   );
   protected readonly detailKinds = computed(
-    () => DETAILS_FOR[this.pattern()] ?? []
+    () => DETAILS_FOR[this.recurrencePattern()] ?? []
   );
   protected readonly untilText = computed(() => {
     const d = this.value().recurrence_end_date;

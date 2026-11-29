@@ -6,6 +6,7 @@ import { Photo, PhotoUpload } from './photo.schema';
 import { Tag } from './tag.schema';
 import { Decimal } from './types';
 import { Price } from './price.schema';
+import { Category, CategoryModel } from './category.schema';
 
 const processEvent = (raw: Record<string, unknown>) => {
   if (typeof raw !== 'object' || raw === null) return raw;
@@ -111,6 +112,7 @@ export const EventForm = z.object({
   location: Location,
   tags: z.array(Tag),
   photos: z.array(PhotoUpload).min(1).max(10),
+  categories: CategoryModel,
 });
 
 export const EventCreate = EventForm.transform(flattenEvent);

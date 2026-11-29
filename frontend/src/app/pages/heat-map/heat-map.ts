@@ -9,8 +9,6 @@ import {
 } from '@angular/core';
 import type { HeatmapResponse } from '../../../models/heatmap.schema';
 import { HttpErrorResponse } from '@angular/common/http';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormControl, FormGroup } from '@angular/forms';
 import type * as L from 'leaflet';
 import { EventCard } from '../../components/event-card/event-card';
 import {
@@ -23,11 +21,6 @@ import { formatTime, number2Time } from '../../../utils/format';
 import { AllCategories } from '../../molecules/category/all-categories';
 import { FilterButton } from '../../molecules/filter-button/filter-button';
 import { TimeSlider } from '../../molecules/time-slider/time-slider';
-import {
-  categoriesList,
-  CategoryForm,
-  CategoryName,
-} from '../../molecules/category/categories';
 import { AuthService } from '../../services/auth-service';
 import { EventService } from '../../services/event-service';
 import { FilterService } from '../../services/filter-service';
@@ -109,15 +102,6 @@ export class HeatMap {
     this.feed.hasValue() ? this.feed.value().items : []
   );
 
-  protected readonly categoryForm: CategoryForm = (() => {
-    const selected = new Set(this.filterSvc.filters().categories);
-    const controls = {} as Record<CategoryName, FormControl<boolean>>;
-    for (const c of categoriesList) {
-      controls[c] = new FormControl(selected.has(c), { nonNullable: true });
-    }
-    return new FormGroup(controls);
-  })();
-
   protected readonly mappedEvents = computed(() =>
     toMappedEvents(this.events())
   );
@@ -130,19 +114,6 @@ export class HeatMap {
   });
 
   constructor() {
-    this.categoryForm.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
-      const raw = this.categoryForm.getRawValue();
-      const categories = categoriesList.filter((c) => raw[c]);
-      this.filterSvc.patch({ categories });
-    });
-
-    effect(() => {
-      const selected = new Set(this.filterSvc.filters().categories);
-      const value = {} as Record<CategoryName, boolean>;
-      for (const c of categoriesList) value[c] = selected.has(c);
-      this.categoryForm.setValue(value, { emitEvent: false });
-    });
-
     effect(() => {
       if (this.heatmap.hasValue()) this.lastHeatmap.set(this.heatmap.value());
     });

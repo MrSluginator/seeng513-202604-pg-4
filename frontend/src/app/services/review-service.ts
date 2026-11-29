@@ -6,7 +6,6 @@ import {
   Review,
   ReviewList,
   ReviewRequest,
-  Review,
 } from '../../models/review.schema';
 
 @Service()

@@ -1,6 +1,7 @@
 import { Component, input } from '@angular/core';
 import { CategoryWidget } from './category';
-import { CategoryForm, categoriesList } from './categories';
+import { FieldTree } from '@angular/forms/signals';
+import { Category, CategoryField, CategoryForm, CategoryModel } from '../../../models/category.schema';
 
 @Component({
   selector: 'f-all-categories',
@@ -11,5 +12,5 @@ import { CategoryForm, categoriesList } from './categories';
 export class AllCategories {
   form = input.required<CategoryForm>();
 
-  protected keys = categoriesList;
+  protected categories = Category.options;
 }

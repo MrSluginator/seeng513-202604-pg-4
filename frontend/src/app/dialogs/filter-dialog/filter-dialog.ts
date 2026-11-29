@@ -8,7 +8,7 @@ import {
   linkedSignal,
   viewChild,
 } from '@angular/core';
-import { FormControl, FormGroup, FormsModule } from '@angular/forms';
+import { form, FormField } from '@angular/forms/signals';
 import { Range } from '../../../models/types';
 import { formatTime, number2Time } from '../../../utils/format';
 import { FilterService } from '../../services/filter-service';
@@ -24,15 +24,8 @@ import { RadioGroupComponent } from '../../atoms/radio-group/radio-group';
 import {
   DEFAULT_FILTERS,
   FilterProps,
-  Sort,
   SORT_OPTIONS,
 } from '../../../models/filters.schema';
-import {
-  categoriesList,
-  CategoryForm,
-  CategoryName,
-} from '../../molecules/category/categories';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   SearchBar,
   SearchFn,
@@ -45,16 +38,17 @@ import { EventService } from '../../services/event-service';
 
 const toHours = (d: Date) => d.getHours() + d.getMinutes() / 60;
 
-const toFormValue = (active: readonly CategoryName[]) => {
-  const value = {} as Record<CategoryName, boolean>;
-  for (const c of categoriesList) value[c] = active.includes(c);
-  return value;
-};
+/**
+ * RangeFilter's value can also be an object (lowKey/highKey mode). This dialog
+ * always uses the [low, high] tuple, so narrow it here.
+ */
+const asRange = (v: RangeFilterValue): Range<number> | null =>
+  Array.isArray(v) ? (v as Range<number>) : null;
 
 @Component({
   selector: 'f-filter-dialog',
   imports: [
-    FormsModule,
+    FormField,
     Button,
     PinComponent,
     Widget,
@@ -75,7 +69,7 @@ export class FilterDialog {
   protected readonly open = this.filterService.dialogOpen;
 
   // Working copy. Re-seeded from the applied filters every time the dialog
-  // opens or closes (so cancelled edits are discarded) and whenever theS
+  // opens or closes (so cancelled edits are discarded) and whenever the
   // applied filters change elsewhere.
   protected readonly draft = linkedSignal<
     { open: boolean; applied: FilterProps },
@@ -88,11 +82,21 @@ export class FilterDialog {
     computation: ({ applied }) => applied,
   });
 
+  /** Signal form over the draft: [formField] writes straight into it. */
+  protected readonly form = form(this.draft);
+
+  protected readonly sortOptions = SORT_OPTIONS;
+
+  /** Distance only means something relative to at least one location. */
+  protected readonly hasLocations = computed(
+    () => this.draft().locations.length > 0
+  );
+
   protected searchTags: SearchFn<Tag> = async (query) => {
     const response = await this.eventApi.fetchTags();
     return response
       .filter((tag) => scoreTagRelevance(tag, query) > 0)
-      .sort((a, b) => scoreTagRelevance(a, query) - scoreTagRelevance(b, query))
+      .sort((a, b) => scoreTagRelevance(b, query) - scoreTagRelevance(a, query))
       .map((tag) => ({ label: tag.name, value: tag }));
   };
 
@@ -119,9 +123,16 @@ export class FilterDialog {
     this.patch({ locations: [...current, result.value] });
   }
 
-  protected readonly sortOptions = SORT_OPTIONS;
+  protected removeTag(id: string): void {
+    this.patch({ tags: this.draft().tags.filter((t) => t.id !== id) });
+  }
 
-  // RangeFilter works in numbers (null = off); the filters hold Dates/objects
+  protected removeLocation(name: string): void {
+    this.patch({
+      locations: this.draft().locations.filter((l) => l.name !== name),
+    });
+  }
+
   protected readonly timeValue = computed<RangeFilterValue>(() => {
     const r = this.draft().timeRange;
     return r ? [toHours(r.start), toHours(r.end)] : null;
@@ -137,7 +148,6 @@ export class FilterDialog {
     return r ? [r.nearest, r.furthest] : null;
   });
 
-  // Range filter config
   protected readonly timeDefault: Range<number> = [9, 18];
   protected readonly priceDefault: Range<number> = [0, 25];
   protected readonly distanceDefault: Range<number> = [0, 50];
@@ -146,14 +156,26 @@ export class FilterDialog {
   protected readonly formatPrice = (v: number) => `$ ${v}`;
   protected readonly formatDistance = (v: number) => `${v} km`;
 
-  // Form that f-all-categories binds its toggles to
-  protected readonly categoryForm: CategoryForm = (() => {
-    const controls = {} as Record<CategoryName, FormControl<boolean>>;
-    for (const c of categoriesList) {
-      controls[c] = new FormControl(false, { nonNullable: true });
-    }
-    return new FormGroup(controls);
-  })();
+  protected setTimeRange(v: RangeFilterValue): void {
+    const n = asRange(v);
+    this.patch({
+      timeRange: n
+        ? { start: number2Time(n[0]), end: number2Time(n[1]) }
+        : undefined,
+    });
+  }
+
+  protected setPriceRange(v: RangeFilterValue): void {
+    const n = asRange(v);
+    this.patch({ priceRange: n ? { lowest: n[0], highest: n[1] } : undefined });
+  }
+
+  protected setDistanceRange(v: RangeFilterValue): void {
+    const n = asRange(v);
+    this.patch({
+      distanceRange: n ? { nearest: n[0], furthest: n[1] } : undefined,
+    });
+  }
 
   constructor() {
     // Keep the native dialog in sync with the service's open state.
@@ -163,19 +185,6 @@ export class FilterDialog {
 
       if (this.open() && !el.open) el.showModal();
       else if (!this.open() && el.open) el.close();
-    });
-
-    // draft -> form (emitEvent: false avoids a feedback loop)
-    effect(() => {
-      this.categoryForm.setValue(toFormValue(this.draft().categories), {
-        emitEvent: false,
-      });
-    });
-
-    // form -> draft
-    this.categoryForm.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
-      const value = this.categoryForm.getRawValue();
-      this.patch({ categories: categoriesList.filter((c) => value[c]) });
     });
   }
 
@@ -205,31 +214,5 @@ export class FilterDialog {
 
   private patch(changes: Partial<FilterProps>): void {
     this.draft.update((prev) => ({ ...prev, ...changes }));
-  }
-
-  protected setSort(sort: Sort): void {
-    this.patch({ sort });
-  }
-
-  protected removeTag(id: string): void {
-    this.patch({ tags: this.draft().tags.filter((t) => t.id !== id) });
-  }
-
-  protected setTimeRange(n: RangeFilterValue): void {
-    this.patch({
-      timeRange: n
-        ? { start: number2Time(n[0]), end: number2Time(n[1]) }
-        : undefined,
-    });
-  }
-
-  protected setPriceRange(n: RangeFilterValue): void {
-    this.patch({ priceRange: n ? { lowest: n[0], highest: n[1] } : undefined });
-  }
-
-  protected setDistanceRange(n: RangeFilterValue): void {
-    this.patch({
-      distanceRange: n ? { nearest: n[0], furthest: n[1] } : undefined,
-    });
   }
 }

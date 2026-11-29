@@ -96,16 +96,10 @@
 
     <!-- Row 2 -->
     <div class="row">
-      <!-- TODO(signal-forms): f-all-categories takes [form] as a FormGroup today.
-           Change its input to FieldTree<Record<CategoryName, boolean>> and inside it
-           bind each checkbox with [formField]="form[c]".
-           Categories only drive tag suggestions (the API has no category field),
-           so they live in their own small form, not in EventForm. The old
-           "Pick a category" error is removed because nothing validated it. -->
       <section class="field f-category">
         <h3>Category</h3>
         <div class="all-categories">
-          <f-all-categories [form]="categoryForm" />
+          <f-all-categories [form]="form.categories" />
         </div>
       </section>
 
@@ -197,7 +191,7 @@
             [step]="1"
             lowLabel="Lowest Price"
             highLabel="Highest Price"
-            [format]="(x) => `${x}`"
+            [format]="formatPrice"
           />
           @if (showError(form.price)) {
             <small class="error" role="alert">{{
