@@ -15,7 +15,6 @@ import {
   FormControl,
   FormGroup,
   ReactiveFormsModule,
-  ValidatorFn,
   Validators,
 } from '@angular/forms';
 import { Tag } from '../../../models/tag.schema';
@@ -32,6 +31,8 @@ import { Widget } from '../../atoms/widget/widget';
 import { Icon } from '../../atoms/icon/icon';
 import { TextField } from '../../atoms/text-field/text-field';
 import { minItems, rangeOrdered } from '../../../utils/validation';
+import { scoreTagRelevance } from '../../../utils/search-score';
+import { EventService } from '../../services/event-service';
 
 export interface UploadedImage {
   id: string;
@@ -80,6 +81,7 @@ const SUGGESTED_TAGS: Record<CategoryName, Tag[]> = {
 })
 export class PostEvent {
   private fb = inject(FormBuilder);
+  private eventApi = inject(EventService);
 
   protected readonly categoryForm: CategoryForm = (() => {
     const controls = {} as Record<CategoryName, FormControl<boolean>>;
@@ -224,25 +226,11 @@ export class PostEvent {
   }
 
   protected searchTags: SearchFn<Tag> = async (query) => {
-    await new Promise((resolve) => setTimeout(resolve, 300)); // fake latency
-    return [
-      {
-        label: `${query}`,
-        value: { id: '1', name: query, slug: query.toLocaleLowerCase() },
-      },
-      {
-        label: `${query} Colors`,
-        value: {
-          id: '2',
-          name: `${query} Colors`,
-          slug: `${query.toLocaleLowerCase()}_colors`,
-        },
-      },
-    ];
-  };
-
-  protected searchRelatedTags: SearchFn<Tag> = async (query) => {
-    return [];
+    const response = await this.eventApi.fetchTags();
+    return response
+      .filter((tag) => scoreTagRelevance(tag, query) > 0)
+      .sort((a, b) => scoreTagRelevance(a, query) - scoreTagRelevance(b, query))
+      .map((tag) => ({ label: tag.name, value: tag }));
   };
 
   submit() {

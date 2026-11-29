@@ -37,6 +37,7 @@ import {
 } from '../../molecules/category/categories';
 import { Event } from '../../../models/event.schema';
 import { SavedEventService } from '../../services/saved-event-service';
+import { scoreEventRelevance } from '../../../utils/search-score';
 
 @Component({
   imports: [
@@ -87,8 +88,13 @@ export class Landing {
   ).map(([value, label]) => ({ value, label }));
 
   protected readonly search: SearchFn<Event> = async (query) => {
-    await new Promise((resolve) => setTimeout(resolve, 300));
-    return [];
+    const response = await this.eventApi.fetchEvents(this.filterSvc.filters());
+    return response.items
+      .filter((event) => scoreEventRelevance(event, query) > 0)
+      .sort(
+        (a, b) => scoreEventRelevance(a, query) - scoreEventRelevance(b, query)
+      )
+      .map((event) => ({ label: event.title, value: event }));
   };
 
   protected readonly categoryForm: CategoryForm = (() => {

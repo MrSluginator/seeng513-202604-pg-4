@@ -12,42 +12,12 @@ import { Widget } from '../../../atoms/widget/widget';
 import { EventService } from '../../../services/event-service';
 import { Tag } from '../../../../models/tag.schema';
 import { UserService } from '../../../services/user-service';
-import { submit } from '@angular/forms/signals';
 import { SearchFn } from '../../../molecules/search-bar/search-bar.types';
 import {
   SearchBar,
   SearchResultTemplate,
 } from '../../../molecules/search-bar/search-bar';
-
-function scoreTagRelevance(tag: Tag, rawQuery: string): number {
-  const query = rawQuery.trim().toLowerCase();
-  if (!query) return 0;
-
-  const name = tag.name.toLowerCase();
-  const slug = (tag.slug ?? '').toLowerCase();
-
-  let score = 0;
-
-  if (name === query) {
-    score += 100;
-  } else if (name.startsWith(query)) {
-    score += 70;
-  } else if (name.includes(query)) {
-    score += 50;
-  }
-
-  if (slug.includes(query)) score += 25;
-
-  const terms = query.split(/\s+/).filter(Boolean);
-  if (terms.length > 1) {
-    for (const term of terms) {
-      if (name.includes(term)) score += 15;
-      if (slug.includes(term)) score += 6;
-    }
-  }
-
-  return score;
-}
+import { scoreTagRelevance } from '../../../../utils/search-score';
 
 @Component({
   selector: 'f-preferences',
@@ -111,12 +81,11 @@ export class Preferences {
   }
 
   protected searchTags: SearchFn<Tag> = async (query) => {
-    const tags = (await this.eventApi.fetchTags())
+    const response = await this.eventApi.fetchTags();
+    return response
       .filter((tag) => scoreTagRelevance(tag, query) > 0)
-      .sort(
-        (a, b) => scoreTagRelevance(a, query) - scoreTagRelevance(b, query)
-      );
-    return tags.map((tag) => ({ label: tag.name, value: tag }));
+      .sort((a, b) => scoreTagRelevance(a, query) - scoreTagRelevance(b, query))
+      .map((tag) => ({ label: tag.name, value: tag }));
   };
 
   protected invite() {
