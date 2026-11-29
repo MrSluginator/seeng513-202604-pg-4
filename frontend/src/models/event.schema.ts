@@ -92,8 +92,8 @@ const EventDetailBase = EventBase.extend({
   description: z.string().nullable(),
   crowd_by_hour: z.record(z.string(), z.any()),
   shares_count: z.number().int().nonnegative(),
-  created_at: z.date(),
-  updated_at: z.date(),
+  created_at: z.coerce.date(),
+  updated_at: z.coerce.date(),
 });
 
 export const Event = z.preprocess(processEvent, EventBase);

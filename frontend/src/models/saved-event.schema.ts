@@ -4,8 +4,8 @@ import { Event } from './event.schema';
 export const SavedEvent = z.object({
   event: Event,
   user_visits: z.int(),
-  created_at: z.date(),
-  updated_at: z.date(),
+  created_at: z.coerce.date(),
+  updated_at: z.coerce.date(),
 });
 
 export const SavedEventList = z.object({

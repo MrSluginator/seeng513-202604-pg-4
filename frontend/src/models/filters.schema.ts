@@ -31,7 +31,7 @@ export const FilterProps = z.object({
   sortDirection: z.enum(['asc', 'desc']).default('desc'),
   limit: z.number().int().min(1).max(100).default(20),
   offset: z.number().int().min(0).default(0),
-  categories: CategoryModel,
+  categories: CategoryModel.default(CategoryModel.parse({})),
   tags: z.array(Tag).default([]),
   locations: z.array(Location).default([]),
   timeRange: z.object({ start: z.date(), end: z.date() }).optional(),

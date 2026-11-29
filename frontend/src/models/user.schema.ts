@@ -31,7 +31,7 @@ export const UserMe = z.object({
   phone_number: z.string().nullable(),
   account_type: z.string(),
   spark_rating: z.number().int(),
-  created_at: z.date(),
+  created_at: z.coerce.date(),
 });
 
 export const AuthResponse = z.object({

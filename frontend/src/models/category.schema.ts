@@ -11,12 +11,12 @@ export const Category = z.enum([
 ]);
 
 export const CategoryModel = z.object({
-  food: z.boolean(),
-  sights: z.boolean(),
-  events: z.boolean(),
-  activities: z.boolean(),
-  nightlife: z.boolean(),
-  other: z.boolean(),
+  food: z.boolean().default(false),
+  sights: z.boolean().default(false),
+  events: z.boolean().default(false),
+  activities: z.boolean().default(false),
+  nightlife: z.boolean().default(false),
+  other: z.boolean().default(false),
 });
 
 export type Category = z.infer<typeof Category>;

@@ -7,7 +7,7 @@ export const Review = z.object({
   username: z.string(),
   rating: z.number().int().min(1).max(5),
   content: z.string(),
-  created_at: z.date(),
+  created_at: z.coerce.date(),
 });
 
 export const ReviewList = z.object({

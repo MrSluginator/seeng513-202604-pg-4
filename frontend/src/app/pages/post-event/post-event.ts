@@ -69,13 +69,6 @@ export class PostEvent {
   private readonly injector = inject(Injector);
   private readonly eventApi = inject(EventService);
 
-  /**
-   * Source of truth. The form reads and writes this signal.
-   * TODO(signal-forms): EventForm (the schema) must use plain z.date() for the
-   * time fields and PhotoCreate ({ url, is_cover }) for photos, not Photo.
-   * Its type must also include recurrence_pattern and recurrence_end_date, or
-   * drop those two lines below.
-   */
   protected readonly model = signal<EventForm>({
     title: '',
     summary: '',

@@ -3,19 +3,22 @@ import { TextInput } from '../../atoms/text-input/text-input';
 import { Button } from '../../atoms/button/button';
 import { TabGroup, TabOption } from '../../atoms/tab-group/tab-group';
 import { Router } from '@angular/router';
-import {
-  FormsModule,
-  NonNullableFormBuilder,
-  ReactiveFormsModule,
-} from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AuthService } from '../../services/auth-service';
 import {
   LoginRequest,
   SignupRequest,
   Username,
 } from '../../../models/user.schema';
-import { getErrorMessage, zodValidator } from '../../../utils/validation';
+import { getErrorMessage } from '../../../utils/validation';
 import { Logo } from '../../atoms/logo/logo';
+import {
+  form,
+  FormField,
+  submit,
+  validateStandardSchema,
+} from '@angular/forms/signals';
+import { firstValueFrom } from 'rxjs';
 
 type AuthMode = 'login' | 'signup';
 
@@ -27,6 +30,7 @@ type AuthMode = 'login' | 'signup';
     FormsModule,
     ReactiveFormsModule,
     Logo,
+    FormField,
   ],
   selector: 'f-sign-in',
   styleUrl: './sign-in.css',
@@ -35,7 +39,6 @@ type AuthMode = 'login' | 'signup';
 export class SignIn {
   private readonly router = inject(Router);
   private readonly authApi = inject(AuthService);
-  private readonly fb = inject(NonNullableFormBuilder);
 
   readonly mode = input<AuthMode>('login');
 
@@ -53,14 +56,10 @@ export class SignIn {
       ? {
           header: 'Welcome Back!',
           text: "Log in to see what's happening around you.",
-          button: 'Log In',
-          password: 'Enter your password',
         }
       : {
           header: 'Create an account',
           text: "Start discovering new places, events what's happening",
-          button: 'Create Account',
-          password: 'Create a password',
         }
   );
 
@@ -73,42 +72,50 @@ export class SignIn {
   protected readonly loading = signal(false);
   protected readonly error = signal<string | null>(null);
 
-  protected readonly loginForm = this.fb.group({
-    email: ['', zodValidator(LoginRequest.shape.email)],
-    password: ['', zodValidator(LoginRequest.shape.password)],
+  protected loginModel = signal<LoginRequest>({
+    email: '',
+    password: '',
   });
 
-  protected readonly signupForm = this.fb.group({
-    username: ['', zodValidator(Username)],
-    email: ['', zodValidator(SignupRequest.shape.email)],
-    password: ['', zodValidator(SignupRequest.shape.password)],
+  protected signupModel = signal<SignupRequest>({
+    username: '',
+    email: '',
+    password: '',
+  });
+
+  protected readonly loginForm = form(this.loginModel, (path) => {
+    validateStandardSchema(path, LoginRequest);
+  });
+
+  protected readonly signupForm = form(this.signupModel, (path) => {
+    validateStandardSchema(path, SignupRequest);
   });
 
   form = computed(() =>
     this.mode() === 'login' ? this.loginForm : this.signupForm
   );
 
-  protected submit(): void {
-    const form = this.mode() === 'login' ? this.loginForm : this.signupForm;
-    if (form.invalid) {
-      form.markAllAsTouched();
-      return;
-    }
+  protected submitForm(): void {
+    const isLogin = this.mode() === 'login';
+    const activeForm = isLogin ? this.loginForm : this.signupForm;
 
-    this.error.set(null);
-    this.loading.set(true);
+    submit(activeForm, async () => {
+      this.loading.set(true);
+      this.error.set(null);
 
-    const request$ =
-      this.mode() === 'login'
-        ? this.authApi.login(this.loginForm.getRawValue())
-        : this.authApi.signUp(this.signupForm.getRawValue());
+      try {
+        if (isLogin) {
+          await firstValueFrom(this.authApi.login(this.loginModel()));
+        } else {
+          await firstValueFrom(this.authApi.signUp(this.signupModel()));
+        }
 
-    request$.subscribe({
-      next: () => this.router.navigateByUrl('/'), // or the returnUrl logic from earlier
-      error: (err) => {
+        await this.router.navigateByUrl('/');
+      } catch (err) {
         this.error.set(getErrorMessage(err));
+      } finally {
         this.loading.set(false);
-      },
+      }
     });
   }
 
