@@ -1,11 +1,4 @@
-import {
-  Component,
-  computed,
-  effect,
-  inject,
-  input,
-  signal,
-} from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { EventService } from '../../services/event-service';
 import { EventCard } from '../../components/event-card/event-card';
 import { Graph } from '../../molecules/graph/graph';

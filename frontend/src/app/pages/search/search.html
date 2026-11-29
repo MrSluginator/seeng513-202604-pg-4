@@ -34,11 +34,14 @@
 
         <div class="filters">
           <f-menu-button
+            #menu
             class="sort"
-            [text]="`Sort: ${sortLabel()}`"
-            label="Sort search results"
             [options]="sortOptions"
+            [value]="filterSvc.filters().sort"
+            [text]="`Sort: ${menu.selectedLabel() ?? 'Relevance'}`"
+            label="Sort search results"
             (selected)="onSortSelected($event)"
+            [align]="'end'"
           />
           <f-filter-button />
         </div>

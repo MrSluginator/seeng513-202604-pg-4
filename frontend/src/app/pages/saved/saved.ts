@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FilterService } from '../../services/filter-service';
 import { EventService } from '../../services/event-service';
 import { NavbarService } from '../../services/navbar-service';
@@ -8,8 +8,6 @@ import {
   MenuButton,
 } from '../../molecules/menu-button/menu-button';
 import { Sort, SORT_OPTIONS } from '../../../models/filters';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { debounceTime, distinctUntilChanged } from 'rxjs';
 import {
   SearchResult,
   SearchBar,
@@ -57,9 +55,7 @@ export class Saved {
   protected readonly sortOptions: MenuOption[] = Object.entries(
     SORT_OPTIONS
   ).map(([value, label]) => ({ value, label }));
-  protected readonly selectedSort = computed(
-    () => SORT_OPTIONS[this.filterSvc.filters().sort]
-  );
+  protected sortLabel = signal<string>('');
 
   protected readonly search: SearchFn<Event> = async (query) => {
     const res = await this.savedEventApi.fetchSavedEvents({

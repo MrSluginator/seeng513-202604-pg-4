@@ -41,6 +41,8 @@ import {
 } from '../../molecules/search-bar/search-bar';
 import { Tag } from '../../../models/tag.schema';
 import { Location } from '../../../models/location.schema';
+import { scoreTagRelevance } from '../../../utils/search-score';
+import { EventService } from '../../services/event-service';
 
 const toHours = (d: Date) => d.getHours() + d.getMinutes() / 60;
 
@@ -69,6 +71,7 @@ const toFormValue = (active: readonly CategoryName[]) => {
 export class FilterDialog {
   private readonly filterService = inject(FilterService);
   private readonly dialog = viewChild<ElementRef<HTMLDialogElement>>('dialog');
+  private readonly eventApi = inject(EventService);
 
   protected readonly open = this.filterService.dialogOpen;
 
@@ -87,25 +90,11 @@ export class FilterDialog {
   });
 
   protected searchTags: SearchFn<Tag> = async (query) => {
-    await new Promise((resolve) => setTimeout(resolve, 300)); // fake latency
-    return [
-      {
-        label: `${query}`,
-        value: { id: '1', name: query, slug: query.toLocaleLowerCase() },
-      },
-      {
-        label: `${query} Colors`,
-        value: {
-          id: '2',
-          name: `${query} Colors`,
-          slug: `${query.toLocaleLowerCase()}_colors`,
-        },
-      },
-    ];
-  };
-
-  protected searchRelatedTags: SearchFn<Tag> = async (query) => {
-    return [];
+    const response = await this.eventApi.fetchTags();
+    return response
+      .filter((tag) => scoreTagRelevance(tag, query) > 0)
+      .sort((a, b) => scoreTagRelevance(a, query) - scoreTagRelevance(b, query))
+      .map((tag) => ({ label: tag.name, value: tag }));
   };
 
   protected searchLocations: SearchFn<Location> = async (query) => {

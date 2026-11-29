@@ -1,15 +1,20 @@
 :host {
   display: flex;
   flex-direction: column;
-  flex: 1;
+  flex: none;
   min-height: 0;
   overflow: hidden;
-  height: 100%;
+  position: relative;
+  z-index: 0;
 
-  @media (max-width: 768px) {
-    margin-bottom: calc(-1 * var(--mobile-nav-height, 84px));
-    position: relative;
-    z-index: 0;
+  /* mobile: nav is in flow at the bottom; overlap it so total = 100dvh */
+  height: 100dvh;
+  margin-bottom: calc(-1 * var(--mobile-nav-height, 84px));
+
+  @media (min-width: 768px) {
+    /* desktop: nav is in flow at the top */
+    height: calc(100dvh - var(--desktop-nav-height, 132px) - 20px);
+    margin-bottom: 20px;
   }
 }
 
@@ -144,6 +149,7 @@
   gap: 12px;
   padding: 6px max(24px, calc((100vw - var(--card-w)) / 2)) 14px;
   pointer-events: auto;
+  height: 100%;
 
   &::-webkit-scrollbar {
     display: none;

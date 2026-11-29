@@ -66,8 +66,16 @@
 .feed-header {
   display: flex;
   justify-content: space-between;
+  position: sticky;
+  top: 132px;
+  z-index: 9;
+  background-color: color-mix(in srgb, var(--n0) 80%, transparent);
+  border-radius: 16px;
+  padding-left: 10px;
+
   @media (max-width: 768px) {
     justify-content: stretch;
+    top: 20px;
   }
 }
 
