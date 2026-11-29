@@ -27,7 +27,7 @@ class PublicProfile(BaseModel):
     social_links: dict[str, str] = {}
     member_since: datetime
     review_count: int
-    events_hosted: int
+    events_hosted: int | None = None
 
 
 @router.get("/users/{user_id}", response_model=PublicProfile)
@@ -47,19 +47,24 @@ def get_profile(
     review_count = db.scalar(
         select(func.count()).select_from(Review).where(Review.user_id == user.id)
     )
-    events_hosted = db.scalar(
-        select(func.count()).select_from(Event).where(Event.creator_id == user.id)
+    is_organizer = user.account_type == ORGANIZER
+    events_hosted = (
+        db.scalar(
+            select(func.count()).select_from(Event).where(Event.creator_id == user.id)
+        )
+        if is_organizer
+        else None
     )
 
     return PublicProfile(
         id=user.id,
         username=user.username,
-        is_organizer=user.account_type == ORGANIZER,
+        is_organizer=is_organizer,
         spark_rating=user.spark_rating,
         profile_picture_url=settings.profile_picture_url if settings else None,
         # Only plain text values: the page decides how to show them.
         social_links={k: v for k, v in links.items() if isinstance(v, str)},
         member_since=user.created_at,
         review_count=review_count or 0,
-        events_hosted=events_hosted or 0,
+        events_hosted=None if events_hosted is None else events_hosted,
     )
