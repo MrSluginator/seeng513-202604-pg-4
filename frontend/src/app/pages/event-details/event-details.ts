@@ -1,4 +1,11 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { EventService } from '../../services/event-service';
 import { EventCard } from '../../components/event-card/event-card';
 import { HeatMap } from '../heat-map/heat-map';
@@ -54,7 +61,7 @@ export class EventDetails {
         ];
       })
       .sort((a, b) => a[0] - b[0]);
-    data.push([24 * 60, data[0][1]]);
+    if (data.length) data.push([24 * 60, data[0][1]]);
     return data;
   });
 
