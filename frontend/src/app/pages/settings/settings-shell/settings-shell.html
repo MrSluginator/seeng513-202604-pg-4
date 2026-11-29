@@ -1,5 +1,6 @@
 <div class="shell" [class.has-child]="hasChild()">
   <nav class="sidebar">
+    <h2>Settings</h2>
     <div class="menuLinks">
       @for (item of items; track item.path; let first = $first) {
         @if (!first) {

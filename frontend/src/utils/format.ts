@@ -46,3 +46,22 @@ export function formatNumber(reviews: number): string {
   if (reviews < 1_000_000) return `${(reviews / 1000).toFixed(1)}K`;
   return `${(reviews / 1_000_000).toFixed(1)}M`;
 }
+
+export type Patch<T> = { [K in keyof T]?: NonNullable<T[K]> };
+
+export function toPatch<T extends object>(
+  value: T,
+  initial?: Partial<T> | null
+): Patch<T> {
+  const patch: Patch<T> = {};
+
+  for (const key of Object.keys(value) as (keyof T)[]) {
+    const next = value[key];
+    if (next === null || next === undefined) continue;
+    if (initial && initial[key] === next) continue;
+
+    patch[key] = next as NonNullable<T[typeof key]>;
+  }
+
+  return patch;
+}

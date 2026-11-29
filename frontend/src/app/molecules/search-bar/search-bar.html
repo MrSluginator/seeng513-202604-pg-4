@@ -6,6 +6,7 @@
   (ngModelChange)="onQueryChange($event)"
   (focusin)="open()"
   (keydown)="onKeydown($event)"
+  [showError]="false"
 />
 
 @if (showMenu()) {

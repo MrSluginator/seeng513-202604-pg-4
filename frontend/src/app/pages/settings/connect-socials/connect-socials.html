@@ -14,7 +14,11 @@
       <div class="actions">
         @switch (account.status) {
           @case ('disconnected') {
-            <f-button text="Connect" (click)="connect(account.id)" />
+            <f-button
+              text="Connect"
+              (click)="connect(account.id)"
+              [disabled]="true"
+            />
           }
           @case ('verified') {
             <div class="status verified">

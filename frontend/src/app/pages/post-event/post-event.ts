@@ -31,6 +31,7 @@ import { range2Price, range2Time } from '../../../utils/format';
 import { Widget } from '../../atoms/widget/widget';
 import { Icon } from '../../atoms/icon/icon';
 import { TextField } from '../../atoms/text-field/text-field';
+import { minItems, rangeOrdered } from '../../../utils/validation';
 
 export interface UploadedImage {
   id: string;
@@ -38,18 +39,6 @@ export interface UploadedImage {
   url: string;
   is_cover: boolean;
 }
-
-const minItems =
-  (n: number): ValidatorFn =>
-  (c) =>
-    (c.value?.length ?? 0) >= n
-      ? null
-      : { minItems: { required: n, actual: c.value?.length ?? 0 } };
-
-const rangeOrdered: ValidatorFn = (c) => {
-  const v = c.value as Range<number> | null;
-  return !v || v[0] <= v[1] ? null : { rangeOrder: true };
-};
 
 // Replace with your real tag source (service / API)
 // const SUGGESTED_TAGS: Record<CategoryId, Tag[]> = {

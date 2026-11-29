@@ -1,53 +1,35 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  forwardRef,
+  computed,
   input,
-  signal,
+  model,
 } from '@angular/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { FormCheckboxControl } from '@angular/forms/signals';
 
 @Component({
   selector: 'f-toggle-button',
   styleUrl: './toggle-button.css',
   templateUrl: './toggle-button.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [
-    {
-      provide: NG_VALUE_ACCESSOR,
-      useExisting: forwardRef(() => ToggleButton),
-      multi: true,
-    },
-  ],
 })
-export class ToggleButton implements ControlValueAccessor {
-  label = input<string>();
+export class ToggleButton implements FormCheckboxControl {
+  // Form-control contract: [formField] and [(checked)] both bind to these
+  readonly checked = model(false);
+  readonly touched = model(false);
+  readonly disabled = input(false);
 
-  protected pressed = signal(false);
-  protected disabled = signal(false);
+  readonly label = input<string>();
 
-  private onChange!: (value: boolean) => void;
-  protected onTouched!: () => void;
+  // Keeps the existing template working
+  protected readonly pressed = computed(() => this.checked());
 
   protected toggle(): void {
-    const next = !this.pressed();
-    this.pressed.set(next);
-    this.onChange(next);
+    if (this.disabled()) return;
+    this.checked.set(!this.checked());
   }
 
-  writeValue(value: boolean | null): void {
-    this.pressed.set(!!value);
-  }
-
-  registerOnChange(fn: (value: boolean) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(isDisabled: boolean): void {
-    this.disabled.set(isDisabled);
+  protected onTouched(): void {
+    this.touched.set(true);
   }
 }

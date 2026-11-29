@@ -6,11 +6,13 @@ import {
   inject,
   Injector,
   input,
+  model,
   output,
   signal,
   viewChild,
   viewChildren,
 } from '@angular/core';
+import { FormValueControl } from '@angular/forms/signals';
 import { Button } from '../../atoms/button/button';
 import { Icon } from '../../atoms/icon/icon';
 import { IconName } from '../../atoms/icon/icons';
@@ -31,24 +33,42 @@ export interface MenuOption<T = string> {
     '(document:pointerdown)': 'onDocumentPointerDown($event)',
   },
 })
-export class MenuButton<T = string> {
+export class MenuButton<T = string> implements FormValueControl<T | null> {
   private host = inject<ElementRef<HTMLElement>>(ElementRef);
   private injector = inject(Injector);
 
   private trigger = viewChild(Button, { read: ElementRef });
   private items = viewChildren<ElementRef<HTMLButtonElement>>('item');
 
+  // Form-control contract: [(value)] and [formField] both bind to these
+  readonly value = model<T | null>(null);
+  readonly touched = model(false);
+  readonly disabled = input(false);
+
   // Button passthrough
   text = input<string>();
   icon = computed<IconName>(() => (this.open() ? 'up' : 'down'));
-  disabled = input(false);
   label = input<string>();
 
   // Menu
   options = input.required<MenuOption<T>[]>();
   align = input<'start' | 'end'>('start');
 
+  /** Still fires on every pick, for existing (selected)="..." usages. */
   selected = output<T>();
+
+  /** The option that matches the current value, or undefined if none. */
+  readonly selectedOption = computed(() =>
+    this.options().find((o) => o.value === this.value())
+  );
+
+  /** Label of the selected option, or undefined if nothing is selected. */
+  readonly selectedLabel = computed(() => this.selectedOption()?.label);
+
+  /** What the trigger button should show: the selection, else the placeholder text. */
+  protected readonly triggerText = computed(
+    () => this.selectedLabel() ?? this.text()
+  );
 
   protected open = signal(false);
 
@@ -69,6 +89,7 @@ export class MenuButton<T = string> {
 
   protected close(returnFocus = false): void {
     this.open.set(false);
+    this.touched.set(true);
     if (returnFocus) {
       this.trigger()?.nativeElement.querySelector('button')?.focus();
     }
@@ -76,6 +97,7 @@ export class MenuButton<T = string> {
 
   protected select(option: MenuOption<T>): void {
     if (option.disabled) return;
+    this.value.set(option.value);
     this.selected.emit(option.value);
     this.close(true);
   }
