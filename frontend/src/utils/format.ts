@@ -1,3 +1,4 @@
+import { HttpParams } from '@angular/common/http';
 import { Price } from '../models/price.schema';
 import { Time } from '../models/time.schema';
 import { Range } from '../models/types';
@@ -18,6 +19,7 @@ export function range2Time(range: Range<number>): Time {
   return {
     start_time: number2Time(range[0]),
     end_time: number2Time(range[1]),
+    recurrence_pattern: 'none',
   };
 }
 
@@ -49,6 +51,9 @@ export function formatNumber(reviews: number): string {
 
 export type Patch<T> = { [K in keyof T]?: NonNullable<T[K]> };
 
+const same = (a: unknown, b: unknown) =>
+  a === b || JSON.stringify(a) === JSON.stringify(b);
+
 export function toPatch<T extends object>(
   value: T,
   initial?: Partial<T> | null
@@ -58,10 +63,37 @@ export function toPatch<T extends object>(
   for (const key of Object.keys(value) as (keyof T)[]) {
     const next = value[key];
     if (next === null || next === undefined) continue;
-    if (initial && initial[key] === next) continue;
+    if (initial && same(initial[key], next)) continue;
 
     patch[key] = next as NonNullable<T[typeof key]>;
   }
 
   return patch;
+}
+
+export function toHttpParams(values: Record<string, unknown>): HttpParams {
+  let params = new HttpParams();
+
+  for (const [key, value] of Object.entries(values)) {
+    if (value == null) continue;
+
+    if (Array.isArray(value)) {
+      for (const item of value) {
+        params = params.append(key, serializeParam(item));
+      }
+    } else {
+      params = params.set(key, serializeParam(value));
+    }
+  }
+
+  return params;
+}
+
+// Handle other types wwhen they come up, i'm sure theres something that already does this but idgaf
+function serializeParam(value: unknown): string {
+  if (value instanceof Date) {
+    return value.toISOString();
+  }
+
+  return String(value);
 }

@@ -1,10 +1,12 @@
+import { Patch } from './../utils/format';
 import { z } from 'zod';
 import { Location } from './location.schema';
 import { Time } from './time.schema';
-import { Photo } from './photo.schema';
+import { Photo, PhotoUpload } from './photo.schema';
 import { Tag } from './tag.schema';
-import { Decimal, IsoDate } from './types';
+import { Decimal } from './types';
 import { Price } from './price.schema';
+import { Category, CategoryModel } from './category.schema';
 
 const processEvent = (raw: Record<string, unknown>) => {
   if (typeof raw !== 'object' || raw === null) return raw;
@@ -42,9 +44,7 @@ const processEvent = (raw: Record<string, unknown>) => {
   };
 };
 
-const flattenEvent = (
-  data: z.infer<typeof EventCreateBase | typeof EventUpdateBase>
-) => {
+const flattenEvent = (data: z.infer<typeof EventForm>) => {
   const { time, price, location, tags, ...rest } = data;
   return {
     ...rest,
@@ -90,8 +90,8 @@ const EventDetailBase = EventBase.extend({
   description: z.string().nullable(),
   crowd_by_hour: z.record(z.string(), z.any()),
   shares_count: z.number().int().nonnegative(),
-  created_at: IsoDate,
-  updated_at: IsoDate,
+  created_at: z.coerce.date(),
+  updated_at: z.coerce.date(),
 });
 
 export const Event = z.preprocess(processEvent, EventBase);
@@ -101,34 +101,23 @@ export const EventList = z.object({
   items: z.array(Event),
 });
 
-const EventCreateBase = z.object({
+export const EventForm = z.object({
   title: z.string().min(1).max(255),
-  summary: z.string().max(255).nullable().optional(),
-  description: z.string().nullable().optional(),
-
-  time: Time.nullable().optional(),
-  price: Price.nullable().optional(),
-  location: Location.nullable().optional(),
-
-  tags: z.array(Tag).default([]),
+  summary: z.string().max(255),
+  description: z.string(),
+  time: Time,
+  price: Price,
+  location: Location,
+  tags: z.array(Tag),
+  photos: z.array(PhotoUpload).min(1).max(10),
+  categories: CategoryModel,
 });
 
-const EventUpdateBase = z.object({
-  title: z.string().min(1).max(255).optional(),
-  summary: z.string().max(255).nullable().optional(),
-  description: z.string().nullable().optional(),
-
-  time: Time.nullable().optional(),
-  price: Price.nullable().optional(),
-  location: Location.nullable().optional(),
-
-  tags: z.array(Tag).default([]),
-});
-export const EventCreate = EventCreateBase.transform(flattenEvent);
-export const EventUpdate = EventUpdateBase.transform(flattenEvent);
+export const EventCreate = EventForm.transform(flattenEvent);
 
 export type Event = z.infer<typeof Event>;
 export type EventDetail = z.infer<typeof EventDetail>;
 export type EventList = z.infer<typeof EventList>;
+export type EventForm = z.infer<typeof EventForm>;
 export type EventCreate = z.infer<typeof EventCreate>;
-export type EventUpdate = z.infer<typeof EventUpdate>;
+export type EventUpdate = Patch<EventCreate>;

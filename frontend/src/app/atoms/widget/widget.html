@@ -3,11 +3,10 @@
   role="switch"
   class="widget"
   [class.bigget]="bigget()"
-  [attr.aria-checked]="pressed()"
+  [attr.aria-checked]="value()"
   [attr.aria-label]="label()"
   [disabled]="disabled()"
   (click)="toggle()"
-  (blur)="onTouched()"
 >
   @if (icon() && iconFirst()) {
     <f-icon [name]="icon()!" />

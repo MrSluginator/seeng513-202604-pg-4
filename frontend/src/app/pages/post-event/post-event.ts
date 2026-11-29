@@ -1,57 +1,43 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  inject,
+  Injector,
+  signal,
+} from '@angular/core';
+import {
+  FieldTree,
+  form,
+  FormField,
+  submit,
+  validateStandardSchema,
+} from '@angular/forms/signals';
 import { Divider } from '../../atoms/divider/divider';
 import {
   SearchBar,
   SearchFn,
   SearchResultTemplate,
 } from '../../molecules/search-bar/search-bar';
-import { RangeFilter } from '../../molecules/range-filter/range-filter';
 import { AllCategories } from '../../molecules/category/all-categories';
 import { TextInput } from '../../atoms/text-input/text-input';
 import { EventCard } from '../../components/event-card/event-card';
-import { toSignal } from '@angular/core/rxjs-interop';
-import {
-  FormBuilder,
-  FormControl,
-  FormGroup,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
 import { Tag } from '../../../models/tag.schema';
-import { Range } from '../../../models/types';
 import { Button } from '../../atoms/button/button';
-import { EventDetail } from '../../../models/event.schema';
 import {
-  categoriesList,
-  CategoryForm,
-  CategoryName,
-} from '../../molecules/category/categories';
-import { range2Price, range2Time } from '../../../utils/format';
+  EventCreate,
+  EventDetail,
+  EventForm,
+} from '../../../models/event.schema';
 import { Widget } from '../../atoms/widget/widget';
-import { Icon } from '../../atoms/icon/icon';
 import { TextField } from '../../atoms/text-field/text-field';
-import { minItems, rangeOrdered } from '../../../utils/validation';
+import { DatetimeInput } from '../../molecules/datetime-input/datetime-input';
 import { scoreTagRelevance } from '../../../utils/search-score';
 import { EventService } from '../../services/event-service';
+import { Category } from '../../../models/category.schema';
+import { RangeFilter } from '../../molecules/range-filter/range-filter';
 
-export interface UploadedImage {
-  id: string;
-  file: File;
-  url: string;
-  is_cover: boolean;
-}
-
-// Replace with your real tag source (service / API)
-// const SUGGESTED_TAGS: Record<CategoryId, Tag[]> = {
-//   food: [{ slug: 'brunch', name: 'Brunch' }, { slug: 'patio', name: 'Patio' }, { slug: 'vegan', name: 'Vegan' }],
-//   sights: [{ slug: 'top-views', name: 'Top Views' }, { slug: 'river', name: 'River' }, { slug: 'outdoors', name: 'Outdoors' }],
-//   events: [{ slug: 'festival', name: 'Festival' }, { slug: 'market', name: 'Market' }, { slug: 'live-music', name: 'Live Music' }],
-//   activities: [{ slug: 'hiking', name: 'Hiking' }, { slug: 'picnic', name: 'Picnic' }, { slug: 'skating', name: 'Skating' }],
-//   nightlife: [{ slug: 'bar', name: 'Bar' }, { slug: 'dancing', name: 'Dancing' }, { slug: 'karaoke', name: 'Karaoke' }],
-//   exciting: [{ slug: 'adrenaline', name: 'Adrenaline' }, { slug: 'night-out', name: 'Night Out' }, { slug: 'unique', name: 'Unique' }],
-// };
-
-const SUGGESTED_TAGS: Record<CategoryName, Tag[]> = {
+const SUGGESTED_TAGS: Record<Category, Tag[]> = {
   food: [],
   sights: [],
   events: [],
@@ -62,193 +48,205 @@ const SUGGESTED_TAGS: Record<CategoryName, Tag[]> = {
 
 @Component({
   imports: [
-    ReactiveFormsModule,
+    FormField,
     Divider,
     SearchBar,
-    RangeFilter,
     AllCategories,
     TextInput,
     TextField,
+    DatetimeInput,
     EventCard,
     Button,
     Widget,
-    Icon,
     SearchResultTemplate,
+    RangeFilter,
   ],
   selector: 'f-post-event',
   styleUrl: './post-event.css',
   templateUrl: './post-event.html',
 })
 export class PostEvent {
-  private fb = inject(FormBuilder);
-  private eventApi = inject(EventService);
+  private readonly injector = inject(Injector);
+  private readonly eventApi = inject(EventService);
 
-  protected readonly categoryForm: CategoryForm = (() => {
-    const controls = {} as Record<CategoryName, FormControl<boolean>>;
-    for (const c of categoriesList) {
-      controls[c] = new FormControl(false, { nonNullable: true });
-    }
-    return new FormGroup(controls);
-  })();
-
-  readonly form = this.fb.group({
-    images: this.fb.nonNullable.control<UploadedImage[]>([], minItems(1)),
-    title: this.fb.nonNullable.control('', [
-      Validators.required,
-      Validators.maxLength(80),
-    ]),
-    summary: this.fb.nonNullable.control('', [
-      Validators.required,
-      Validators.maxLength(200),
-    ]),
-    description: this.fb.nonNullable.control('', [
-      Validators.required,
-      Validators.maxLength(1000),
-    ]),
-    categories: this.categoryForm,
-    tags: this.fb.nonNullable.control<Tag[]>([], minItems(3)),
-    time: this.fb.nonNullable.control<Range<number>>([11, 15], rangeOrdered),
-    price: this.fb.nonNullable.control<Range<number>>([25, 50], rangeOrdered),
-    location: this.fb.nonNullable.control('', Validators.required),
+  protected readonly model = signal<EventForm>({
+    title: '',
+    summary: '',
+    description: '',
+    time: {
+      start_time: new Date(),
+      end_time: new Date(Date.now() + 2 * 60 * 60 * 1000), // +2h, not equal to start
+      recurrence_pattern: 'none',
+      recurrence_end_date: null,
+    },
+    price: { price_min: 0, price_max: 20, currency: 'CAD' },
+    location: { name: '', latitude: 0, longitude: 0 },
+    tags: [],
+    photos: [],
+    categories: {
+      food: false,
+      sights: false,
+      activities: false,
+      nightlife: false,
+      events: false,
+      other: false,
+    },
   });
 
-  /** Live form value as a signal, drives the preview and derived state. */
-  private value = toSignal(this.form.valueChanges, {
-    initialValue: this.form.getRawValue(),
+  /** All validation lives in the zod schema; no per-field rules here. */
+  readonly form = form(this.model, (path) => {
+    validateStandardSchema(path, EventForm);
   });
 
   readonly previewOpen = signal(false); // mobile "Preview post" toggle
 
-  readonly images = computed(() => this.value().images ?? []);
-  readonly selectedTags = computed(() => this.value().tags ?? []);
+  readonly photos = computed(() => this.model().photos);
+  readonly selectedTags = computed(() => this.model().tags);
   readonly suggestedTags = computed(() => {
-    const cats = this.value().categories;
-    if (!cats) return [];
-    const cat = categoriesList.find((c) => cats[c]);
-    return cat ? SUGGESTED_TAGS[cat] : [];
+    const cats = this.model().categories;
+    return Category.options
+      .filter((cat) => cats[cat])
+      .flatMap((cat) => SUGGESTED_TAGS[cat]);
   });
 
   readonly preview = computed<EventDetail>(() => {
-    const v = this.value();
+    const v = this.model();
     return {
       id: '',
       title: v.title || 'Event Title',
       summary: v.summary || 'Event summary line here',
-      time: v.time ? range2Time(v.time) : {},
-      price: v.price ? range2Price(v.price) : {},
-      location: v.location
-        ? { longitude: 0, latitude: 0, name: v.location }
-        : 'Event location',
+      description: v.description || 'Event description line here',
+      time: v.time,
+      price: v.price,
+      location: v.location,
+      photos: v.photos.map((p, i) => ({
+        id: p.url,
+        url: p.url,
+        is_cover: p.is_cover,
+        display_order: i,
+      })),
+      tags: v.tags,
       visits_count: 0,
       review_count: 0,
       rating: 0,
-      photos:
-        v.images?.map((img, i) => ({
-          id: img.id,
-          url: img.url,
-          is_cover: img.is_cover,
-          display_order: i,
-        })) ?? [],
-      tags: v.tags ?? [],
-
       creator_id: '',
-      description: v.description || 'Event description line here',
-      crowd_by_hour: [],
+      crowd_by_hour: {},
       shares_count: 0,
       created_at: new Date(),
       updated_at: new Date(),
-    } as EventDetail;
+    } as unknown as EventDetail;
   });
 
-  /** Show an error only once the field was touched/edited (or after a failed submit). */
-  showError(path: string): boolean {
-    const c = this.form.get(path);
-    return !!c && c.invalid && (c.touched || c.dirty);
+  /** Show an error once touched or edited. submit() touches every field. */
+  showError<T>(field: FieldTree<T>): boolean {
+    const s = field();
+    return s.invalid() && (s.touched() || s.dirty());
   }
 
-  // ---- images ----
-  onFiles(files: FileList | null) {
-    if (!files?.length) return;
-    const added = Array.from(files)
-      .filter((f) => f.type.startsWith('image/'))
-      .map((file) => ({
-        id: crypto.randomUUID(),
-        file,
-        url: URL.createObjectURL(file),
-        is_cover: false,
-      }));
-    const images = [...this.form.controls.images.value, ...added];
-    if (!images.find((img) => img.is_cover)) {
-      images[0].is_cover = true;
+  /** First error message for a field (the text comes from the zod schema). */
+  firstError<T>(field: FieldTree<T>): string | undefined {
+    return field().errors()[0]?.message;
+  }
+
+  // ---- photos (URLs, not files) ----
+  addPhoto(url: string) {
+    const clean = url.trim();
+    const photos = [...this.form.photos().value()];
+    if (!clean || photos.some((p) => p.url === clean)) return;
+    photos.push({ url: clean, is_cover: photos.length === 0 });
+    this.setPhotos(photos);
+  }
+
+  removePhoto(url: string) {
+    const photos = this.form
+      .photos()
+      .value()
+      .filter((p) => p.url !== url);
+    if (photos.length && !photos.some((p) => p.is_cover)) {
+      photos[0] = { ...photos[0], is_cover: true };
     }
-    this.form.controls.images.setValue(images);
-    this.form.controls.images.markAsDirty();
+    this.setPhotos(photos);
   }
 
-  removeImage(img: UploadedImage) {
-    URL.revokeObjectURL(img.url);
-    const images = this.form.controls.images.value.filter(
-      (i) => i.id !== img.id
+  setCover(url: string) {
+    this.setPhotos(
+      this.form
+        .photos()
+        .value()
+        .map((p) => ({ ...p, is_cover: p.url === url }))
     );
-    if (img.is_cover) {
-      images[0].is_cover = true;
-    }
-    this.form.controls.images.setValue(images);
   }
 
-  setCover(img: UploadedImage) {
-    const images = this.form.controls.images.value.map((i) => ({
-      ...i,
-      is_cover: i.id === img.id,
-    }));
-    this.form.controls.images.setValue(images);
+  private setPhotos(photos: EventForm['photos']) {
+    const f = this.form.photos();
+    f.value.set(photos);
+    f.markAsDirty();
+    f.markAsTouched();
+  }
+
+  // ---- tags ----
+  isSelected(t: Tag): boolean {
+    return this.selectedTags().some((x) => x.slug === t.slug);
   }
 
   toggleTag(t: Tag) {
-    const cur = this.form.controls.tags.value;
+    const cur = this.form.tags().value();
     this.setTags(
-      cur.some((x) => x.slug === t.slug)
-        ? cur.filter((x) => x.slug !== t.slug)
-        : [...cur, t]
+      this.isSelected(t) ? cur.filter((x) => x.slug !== t.slug) : [...cur, t]
     );
   }
 
   removeTag(t: Tag) {
     this.setTags(
-      this.form.controls.tags.value.filter((x) => x.slug !== t.slug)
+      this.form
+        .tags()
+        .value()
+        .filter((x) => x.slug !== t.slug)
     );
   }
 
   private setTags(tags: Tag[]) {
-    this.form.controls.tags.setValue(tags);
-    this.form.controls.tags.markAsDirty();
-    this.form.controls.tags.markAsTouched();
+    const f = this.form.tags();
+    f.value.set(tags);
+    f.markAsDirty();
+    f.markAsTouched();
   }
 
   protected searchTags: SearchFn<Tag> = async (query) => {
     const response = await this.eventApi.fetchTags();
-    return response
-      .filter((tag) => scoreTagRelevance(tag, query) > 0)
-      .sort((a, b) => scoreTagRelevance(a, query) - scoreTagRelevance(b, query))
-      .map((tag) => ({ label: tag.name, value: tag }));
+    return (
+      response
+        .filter((tag) => scoreTagRelevance(tag, query) > 0)
+        // best match first (the old code sorted ascending)
+        .sort(
+          (a, b) => scoreTagRelevance(b, query) - scoreTagRelevance(a, query)
+        )
+        .map((tag) => ({ label: tag.name, value: tag }))
+    );
   };
 
-  submit() {
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      document
-        .querySelector<HTMLElement>('[data-invalid="true"]')
-        ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      return;
+  protected formatPrice(price: number): string {
+    return `$${price}`;
+  }
+
+  // ---- submit ----
+  create() {
+    // submit() marks every field touched and only runs the callback when valid.
+    submit(this.form, async () => {
+      // TODO(signal-forms): createEvent must take the flat JSON payload and use
+      // http.post(...) with JSON, not FormData. Dates serialize to ISO strings.
+      await this.eventApi.createEvent(EventCreate.parse(this.model()));
+    });
+
+    if (this.form().invalid()) {
+      // wait for the error state to render before scrolling to it
+      afterNextRender(
+        () =>
+          document
+            .querySelector<HTMLElement>('[data-invalid="true"]')
+            ?.scrollIntoView({ behavior: 'smooth', block: 'center' }),
+        { injector: this.injector }
+      );
     }
-    const { images, ...rest } = this.form.getRawValue();
-    const body = new FormData();
-    images.forEach((i) => body.append('images', i.file));
-    body.append(
-      'event',
-      JSON.stringify({ ...rest, tags: rest.tags.map((t) => t.slug) })
-    );
-    // this.events.create(body).subscribe(...)
-    console.log('submit', rest);
   }
 }

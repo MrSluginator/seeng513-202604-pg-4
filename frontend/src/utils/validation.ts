@@ -33,6 +33,7 @@ export function getErrorMessage(
   err: unknown,
   fallback = DEFAULT_MESSAGE
 ): string {
+  console.error(err);
   if (err instanceof z.ZodError) {
     return 'Please check your details and try again.';
   }

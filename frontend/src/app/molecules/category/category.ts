@@ -4,20 +4,37 @@ import {
   computed,
   input,
 } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { ReactiveFormsModule } from '@angular/forms';
 import { Widget } from '../../atoms/widget/widget';
-import { categories, CategoryName } from './categories';
+import { IconName } from '../../atoms/icon/icons';
+import { ColorGroup } from '../../../models/types';
+import { Category, CategoryField } from '../../../models/category.schema';
+import { FormField } from '@angular/forms/signals';
+
+export interface CategoryConfig {
+  text: string;
+  icon: IconName;
+  color: ColorGroup;
+}
+
+export const CATEGORY_CONFIG = {
+  food: { text: 'Food', icon: 'food', color: 'p' },
+  sights: { text: 'Sights', icon: 'sun', color: 'o' },
+  events: { text: 'Events', icon: 'event', color: 'b' },
+  activities: { text: 'Activities', icon: 'park', color: 'g' },
+  nightlife: { text: 'Nightlife', icon: 'wine', color: 's' },
+  other: { text: 'Exciting', icon: 'load', color: 'y' },
+} satisfies Record<string, CategoryConfig>;
 
 @Component({
   selector: 'f-category',
-  imports: [Widget, ReactiveFormsModule],
+  imports: [Widget, ReactiveFormsModule, FormField],
   templateUrl: './category.html',
   styleUrl: './category.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CategoryWidget {
-  readonly category = input.required<CategoryName>();
-  readonly control = input.required<FormControl<boolean>>();
-
-  protected readonly config = computed(() => categories[this.category()]);
+  category = input.required<Category>();
+  field = input.required<CategoryField>();
+  config = computed(() => CATEGORY_CONFIG[this.category()]);
 }

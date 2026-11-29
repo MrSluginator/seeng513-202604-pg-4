@@ -7,7 +7,7 @@ import {
   MenuOption,
   MenuButton,
 } from '../../molecules/menu-button/menu-button';
-import { Sort, SORT_OPTIONS } from '../../../models/filters';
+import { Sort, SORT_OPTIONS } from '../../../models/filters.schema';
 import {
   SearchResult,
   SearchBar,
@@ -52,9 +52,7 @@ export class Saved {
         is_saved: this.savedEventApi.isSaved(info.event.id),
       })) || []
   );
-  protected readonly sortOptions: MenuOption[] = Object.entries(
-    SORT_OPTIONS
-  ).map(([value, label]) => ({ value, label }));
+  protected readonly sortOptions: MenuOption[] = SORT_OPTIONS;
   protected sortLabel = signal<string>('');
 
   protected readonly search: SearchFn<Event> = async (query) => {

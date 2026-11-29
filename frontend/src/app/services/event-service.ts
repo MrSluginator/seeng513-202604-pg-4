@@ -7,54 +7,15 @@ import {
   EventCreate,
   EventUpdate,
 } from '../../models/event.schema';
-import {
-  HeatmapQuery,
-  HeatmapResponseSchema,
-} from '../../models/heatmap.schema';
+import { HeatmapQuery, HeatmapResponse } from '../../models/heatmap.schema';
 import { isUUID } from '../../utils/validation';
 import { environment } from '../../environments/environment';
-import { FilterProps } from '../../models/filters';
+import { EventQuery, FilterProps } from '../../models/filters.schema';
 import { firstValueFrom } from 'rxjs';
 import { z } from 'zod';
 import { Tag } from '../../models/tag.schema';
 import { SparkVote } from '../../models/sparks.schema';
-
-type Param = string | number | boolean | readonly (string | number | boolean)[];
-
-export function filtersToParams(f: FilterProps): Record<string, Param> {
-  const hasLocations = f.locations.length > 0;
-  const params: Record<string, Param> = {
-    sort: f.sort === 'distance' && !hasLocations ? 'start_time' : f.sort,
-    order: f.sortDirection,
-    limit: f.limit ?? 20,
-    offset: f.offset ?? 0,
-  };
-
-  if (f.query?.trim()) params['q'] = f.query.trim();
-
-  // Arrays: only send when non-empty. Angular repeats the key (?tag=a&tag=b)
-  if (f.categories.length) params['category'] = f.categories;
-  if (f.tags.length) params['tag'] = f.tags.map((t) => t.slug);
-  if (hasLocations) {
-    params['location'] = f.locations.map((l) => `${l.latitude},${l.longitude}`);
-  }
-
-  // Ranges: flatten to individual keys, and only when present
-  if (f.timeRange) {
-    params['starts_after'] = f.timeRange.start.toISOString();
-    params['starts_before'] = f.timeRange.end.toISOString();
-  }
-  if (f.priceRange) {
-    params['price_min'] = f.priceRange.lowest;
-    params['max_price'] = f.priceRange.highest;
-  }
-  if (f.distanceRange && hasLocations) {
-    params['distance_min'] = f.distanceRange.nearest;
-    params['distance_max'] = f.distanceRange.furthest;
-  }
-
-  return params;
-}
+import { toHttpParams } from '../../utils/format';
 
 @Service()
 export class EventService {
@@ -94,7 +55,7 @@ export class EventService {
     return httpResource(
       () => ({
         url: this.base,
-        params: filtersToParams(filters()),
+        params: toHttpParams(EventQuery.parse(filters())),
       }),
       {
         parse: EventList.parse,
@@ -107,7 +68,7 @@ export class EventService {
     return firstValueFrom(
       this.http.get(this.base, {
         params: {
-          ...filtersToParams(filters),
+          ...toHttpParams(EventQuery.parse(filters)),
           limit,
           offset,
         },
@@ -147,21 +108,14 @@ export class EventService {
   getHeatmap(query: () => HeatmapQuery) {
     return httpResource(
       () => {
-        const q = query();
-        const params: Record<string, Param> = { hour: q.hour };
-        if (q.day !== undefined) params['day'] = q.day;
-        if (q.min_lat !== undefined) params['min_lat'] = q.min_lat;
-        if (q.max_lat !== undefined) params['max_lat'] = q.max_lat;
-        if (q.min_lng !== undefined) params['min_lng'] = q.min_lng;
-        if (q.max_lng !== undefined) params['max_lng'] = q.max_lng;
-        if (q.limit !== undefined) params['limit'] = q.limit;
+        const params = toHttpParams(query());
         return {
           url: this.heatmapBase,
           params,
         };
       },
       {
-        parse: HeatmapResponseSchema.parse,
+        parse: HeatmapResponse.parse,
       }
     );
   }

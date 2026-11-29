@@ -6,17 +6,15 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { Button } from '../../atoms/button/button';
 import { UserService } from '../../services/user-service';
 import { EventService } from '../../services/event-service';
 import { UserMe } from '../../../models/user.schema';
-import { DEFAULT_FILTERS, FilterProps } from '../../../models/filters';
+import { DEFAULT_FILTERS } from '../../../models/filters.schema';
 import { EventGrid } from '../../components/event-grid/event-grid';
 import { SavedEventService } from '../../services/saved-event-service';
 import { AuthService } from '../../services/auth-service';
-import { finalize } from 'zod/v4/core';
 import { Icon } from '../../atoms/icon/icon';
 
 @Component({

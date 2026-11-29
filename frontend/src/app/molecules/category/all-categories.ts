@@ -1,15 +1,16 @@
 import { Component, input } from '@angular/core';
 import { CategoryWidget } from './category';
-import { CategoryForm, categoriesList } from './categories';
+import { Category, CategoryForm } from '../../../models/category.schema';
+import { ReactiveFormsModule } from '@angular/forms';
 
 @Component({
   selector: 'f-all-categories',
-  imports: [CategoryWidget],
+  imports: [CategoryWidget, ReactiveFormsModule],
   templateUrl: './all-categories.html',
   host: { style: 'display: contents' },
 })
 export class AllCategories {
   form = input.required<CategoryForm>();
 
-  protected keys = categoriesList;
+  protected categories = Category.options;
 }

@@ -1,3 +1,4 @@
+import { EventQuery } from './../../models/filters.schema';
 import { HttpClient, httpResource } from '@angular/common/http';
 import { inject, linkedSignal, Service } from '@angular/core';
 import { environment } from '../../environments/environment';
@@ -7,8 +8,8 @@ import {
 } from '../../models/saved-event.schema';
 import { AuthService } from './auth-service';
 import { firstValueFrom, tap } from 'rxjs';
-import { FilterProps } from '../../models/filters';
-import { filtersToParams } from './event-service';
+import { FilterProps } from '../../models/filters.schema';
+import { toHttpParams } from '../../utils/format';
 
 @Service()
 export class SavedEventService {
@@ -44,7 +45,7 @@ export class SavedEventService {
     return httpResource(
       () => ({
         url: this.savedBase,
-        params: filtersToParams(filters()),
+        params: toHttpParams(EventQuery.parse(filters())),
       }),
       {
         parse: SavedEventList.parse,
@@ -55,7 +56,9 @@ export class SavedEventService {
 
   fetchSavedEvents(filters: FilterProps) {
     return firstValueFrom(
-      this.http.get(this.savedBase, { params: filtersToParams(filters) })
+      this.http.get(this.savedBase, {
+        params: toHttpParams(EventQuery.parse(filters)),
+      })
     ).then((res) => SavedEventList.parse(res));
   }
 

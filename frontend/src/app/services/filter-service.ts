@@ -1,8 +1,8 @@
 import { Service, computed, signal } from '@angular/core';
-import { DEFAULT_FILTERS, FilterProps } from '../../models/filters';
-import { SearchResult } from '../molecules/search-bar/search-bar';
+import { DEFAULT_FILTERS, FilterProps } from '../../models/filters.schema';
 import { Tag } from '../../models/tag.schema';
-import { Location } from '../../models/location.schema';
+import { Category } from '../../models/category.schema';
+import { form, validateStandardSchema } from '@angular/forms/signals';
 
 @Service()
 export class FilterService {
@@ -13,11 +13,16 @@ export class FilterService {
   readonly filters = this._filters.asReadonly();
   readonly dialogOpen = this._dialogOpen.asReadonly();
 
+  readonly form = form(this._filters, (path) => {
+    validateStandardSchema(path, FilterProps);
+  });
+
   /** Number of active filters, handy for a badge on the filter button. */
   readonly activeCount = computed(() => {
     const f = this._filters();
+    const categories = Category.options.filter((cat) => f.categories[cat]);
     return (
-      f.categories.length +
+      categories.length +
       f.tags.length +
       Number(!!f.timeRange) +
       Number(!!f.priceRange) +

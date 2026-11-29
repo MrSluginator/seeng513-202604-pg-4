@@ -20,6 +20,7 @@ import {
 } from '../../components/event-grid/event-grid';
 import { EventCard, EventSize } from '../../components/event-card/event-card';
 import { Divider } from '../../atoms/divider/divider';
+import { DatetimeInput } from '../../molecules/datetime-input/datetime-input';
 
 // Adjust the fields to match your real Event model
 const makeEvent = (
@@ -86,6 +87,7 @@ const makeEvent = (
     EventGrid,
     EventCard,
     Divider,
+    DatetimeInput,
   ],
   selector: 'f-testing',
   styleUrl: './testing.css',
