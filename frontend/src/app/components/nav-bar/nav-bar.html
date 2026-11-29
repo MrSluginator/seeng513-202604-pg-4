@@ -58,6 +58,7 @@
         (submitted)="onSearchSubmitted($event)"
       />
       @if (auth.isLoggedIn()) {
+        <f-button icon="settings" (clicked)="onSettingsClick()" />
         <f-profile-button />
       } @else {
         <f-button text="Sign In" (click)="onSignInClick()" />
