@@ -7,7 +7,7 @@ import {
 } from '../../models/saved-event.schema';
 import { AuthService } from './auth-service';
 import { firstValueFrom, tap } from 'rxjs';
-import { FilterProps } from '../../models/filters';
+import { FilterProps } from '../../models/filters.schema';
 import { filtersToParams } from './event-service';
 
 @Service()

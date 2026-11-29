@@ -20,7 +20,7 @@ import {
 import { EventService } from '../../services/event-service';
 import { FilterService } from '../../services/filter-service';
 import { Event } from '../../../models/event.schema';
-import { FilterProps, Sort, SORT_OPTIONS } from '../../../models/filters';
+import { FilterProps, Sort, SORT_OPTIONS } from '../../../models/filters.schema';
 import { scoreEventRelevance } from '../../../utils/search-score';
 
 type SearchSort = 'relevance' | Sort;
@@ -62,10 +62,7 @@ export class Search {
 
   protected readonly sortOptions: MenuOption[] = [
     { value: 'relevance', label: 'Best Match' },
-    ...Object.entries(SORT_OPTIONS).map(([value, label]) => ({
-      value,
-      label,
-    })),
+    ...SORT_OPTIONS
   ];
 
   protected readonly sortLabel = signal<string>('');

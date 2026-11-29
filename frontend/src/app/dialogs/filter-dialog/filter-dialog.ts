@@ -6,7 +6,6 @@ import {
   effect,
   inject,
   linkedSignal,
-  signal,
   viewChild,
 } from '@angular/core';
 import { FormControl, FormGroup, FormsModule } from '@angular/forms';
@@ -27,7 +26,7 @@ import {
   FilterProps,
   Sort,
   SORT_OPTIONS,
-} from '../../../models/filters';
+} from '../../../models/filters.schema';
 import {
   categoriesList,
   CategoryForm,
@@ -120,9 +119,7 @@ export class FilterDialog {
     this.patch({ locations: [...current, result.value] });
   }
 
-  protected readonly sortOptions = Object.entries(SORT_OPTIONS).map(
-    ([value, label]) => ({ value, label })
-  );
+  protected readonly sortOptions = SORT_OPTIONS;
 
   // RangeFilter works in numbers (null = off); the filters hold Dates/objects
   protected readonly timeValue = computed<RangeFilterValue>(() => {

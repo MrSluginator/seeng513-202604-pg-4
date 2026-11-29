@@ -5,7 +5,6 @@ import {
   ElementRef,
   inject,
   signal,
-  untracked,
   viewChild,
 } from '@angular/core';
 import type { HeatmapResponse } from '../../../models/heatmap.schema';

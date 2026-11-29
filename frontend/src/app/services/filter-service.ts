@@ -1,5 +1,5 @@
 import { Service, computed, signal } from '@angular/core';
-import { DEFAULT_FILTERS, FilterProps } from '../../models/filters';
+import { DEFAULT_FILTERS, FilterProps } from '../../models/filters.schema';
 import { SearchResult } from '../molecules/search-bar/search-bar';
 import { Tag } from '../../models/tag.schema';
 import { Location } from '../../models/location.schema';

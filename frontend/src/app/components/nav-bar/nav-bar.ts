@@ -17,7 +17,7 @@ import {
 import { AuthService } from '../../services/auth-service';
 import { EventService } from '../../services/event-service';
 import { Event } from '../../../models/event.schema';
-import { DEFAULT_FILTERS } from '../../../models/filters';
+import { DEFAULT_FILTERS } from '../../../models/filters.schema';
 
 @Component({
   selector: 'f-nav-bar',

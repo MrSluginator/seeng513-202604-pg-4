@@ -13,7 +13,7 @@ import {
 } from '../../models/heatmap.schema';
 import { isUUID } from '../../utils/validation';
 import { environment } from '../../environments/environment';
-import { FilterProps } from '../../models/filters';
+import { FilterProps } from '../../models/filters.schema';
 import { firstValueFrom } from 'rxjs';
 import { z } from 'zod';
 import { Tag } from '../../models/tag.schema';

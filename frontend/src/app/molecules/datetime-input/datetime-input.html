@@ -1,1 +1,88 @@
-<p>datetime-input works!</p>
+<div class="schedule" [attr.aria-disabled]="disabled()">
+  @if (showDates()) {
+    <div class="block">
+      <div class="head">
+        <span class="legend">Dates</span>
+        <output>{{ dateText() }}</output>
+      </div>
+      <!-- TODO: majorSteps / minorSteps are guesses; tune to how f-slider draws ticks -->
+      <f-slider
+        [min]="0"
+        [max]="dateSpanDays()"
+        [step]="1"
+        [majorSteps]="6"
+        [minorSteps]="4"
+        labelsPosition="bottom"
+        [formatLabel]="formatDay"
+        label="Date range"
+        [disabled]="disabled()"
+        [ngModel]="dateRange()"
+        [ngModelOptions]="{ standalone: true }"
+        (ngModelChange)="onDates($event)"
+      />
+    </div>
+  }
+
+  @if (showTimes()) {
+    <div class="block">
+      <div class="head">
+        <span class="legend">Time of day</span>
+        <output>{{ timeText() }}</output>
+      </div>
+      <f-slider
+        [min]="0"
+        [max]="24"
+        [step]="timeStep()"
+        [majorSteps]="4"
+        [minorSteps]="6"
+        labelsPosition="bottom"
+        [formatLabel]="formatTime"
+        label="Time of day"
+        [disabled]="disabled()"
+        [ngModel]="timeRange()"
+        [ngModelOptions]="{ standalone: true }"
+        (ngModelChange)="onTimes($event)"
+      />
+    </div>
+  }
+
+  <div class="block repeat">
+    <span class="legend">Repeats</span>
+    <f-menu-button
+      [options]="patternOptions"
+      [value]="pattern()"
+      label="Repeat pattern"
+      (selected)="setPattern($event)"
+    />
+
+    @for (kind of detailKinds(); track kind) {
+      <fieldset class="chips">
+        <legend>{{ choices[kind].legend }}</legend>
+        @for (o of choices[kind].options; track o.value) {
+          <button
+            type="button"
+            class="chip"
+            [attr.aria-pressed]="isOn(kind, o.value)"
+            [disabled]="disabled()"
+            (click)="toggleDetail(kind, o.value)"
+          >
+            {{ o.label }}
+          </button>
+        }
+      </fieldset>
+    }
+
+    @if (isRecurring()) {
+      <label class="until">
+        <span>Repeats until (optional)</span>
+        <input
+          type="date"
+          [attr.min]="untilMin()"
+          [value]="untilText()"
+          [disabled]="disabled()"
+          (change)="onUntil($event)"
+        />
+      </label>
+    }
+  </div>
+</div>

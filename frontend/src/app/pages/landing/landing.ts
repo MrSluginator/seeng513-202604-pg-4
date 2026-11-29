@@ -1,4 +1,4 @@
-import { Sort } from './../../../models/filters';
+import { Sort } from '../../../models/filters.schema';
 import {
   Component,
   computed,
@@ -20,7 +20,7 @@ import {
   MenuButton,
   MenuOption,
 } from '../../molecules/menu-button/menu-button';
-import { SORT_OPTIONS } from '../../../models/filters';
+import { SORT_OPTIONS } from '../../../models/filters.schema';
 import { NavbarService } from '../../services/navbar-service';
 import {
   SearchResult,
@@ -83,9 +83,7 @@ export class Landing {
   private readonly feedSection =
     viewChild.required<ElementRef<HTMLElement>>('feedSection');
 
-  protected readonly sortOptions: MenuOption[] = Object.entries(
-    SORT_OPTIONS
-  ).map(([value, label]) => ({ value, label }));
+  protected readonly sortOptions: MenuOption[] = SORT_OPTIONS
 
   protected readonly search: SearchFn<Event> = async (query) => {
     const response = await this.eventApi.fetchEvents(this.filterSvc.filters());
