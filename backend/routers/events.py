@@ -32,26 +32,6 @@ from sparks import SparkGiven, SparkVote, give_spark
 
 router = APIRouter(prefix="/events", tags=["events"])
 
-EARTH_RADIUS_KM = 6371.0
-
-SORT_COLUMNS = {
-    "start_time": Event.start_time,
-    "date": Event.updated_at,
-    "title": Event.title,
-    "rating": Event.rating,
-    "visits_count": Event.visits_count,
-    "price": Event.price_min,
-}
-
-CATEGORY_TAG_SLUGS: dict[str, tuple[str, ...]] = {
-    "food": ("food-drink",),
-    "sights": ("arts-culture", "outdoors"),
-    "events": ("music", "markets", "tech-networking"),
-    "activities": ("sports-fitness", "outdoors"),
-    "nightlife": ("nightlife",),
-    "other": ("music", "arts-culture", "tech-networking", "markets"),
-}
-
 
 def _load_options():
     """Fetch tags and photos in bulk: a fixed number of queries per request."""

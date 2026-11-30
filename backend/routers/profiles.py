@@ -93,21 +93,21 @@ def get_user_events(
     _: User = Depends(get_current_user),
 ) -> EventList:
     """The events one user has posted, same shape as GET /events.
- 
+
     Upcoming events only unless include_past=true. Accepts the same filters
     and sorting as GET /events. A user who has posted nothing (a standard
     account, say) gets an empty list; an unknown user gets a 404.
     """
     if db.get(User, user_id) is None:
         raise HTTPException(status_code=404, detail="User not found")
- 
+
     conditions, dists = build_event_conditions(filters)
     conditions.append(Event.creator_id == user_id)
     if not include_past:
         conditions.append(Event.start_time >= datetime.now(timezone.utc))
- 
+
     total = db.scalar(select(func.count()).select_from(Event).where(*conditions))
- 
+
     sort_expr = event_sort_expr(sort, dists)
     direction = sort_expr.desc() if order == "desc" else sort_expr.asc()
     stmt = (
@@ -123,7 +123,7 @@ def get_user_events(
         .offset(offset)
     )
     rows = db.scalars(stmt).all()
- 
+
     return EventList(
         total=total or 0,
         items=[EventSummary.model_validate(row) for row in rows],

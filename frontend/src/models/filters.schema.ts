@@ -47,18 +47,17 @@ export const DEFAULT_FILTERS = FilterProps.parse({});
 
 export const EventQuery = FilterProps.transform((f) => {
   const hasLocations = f.locations.length > 0;
-  // map categories to tags for now
   const categories: string[] = Category.options.filter(
     (cat) => f.categories[cat]
   );
-  const tags: string[] = f.tags.map((t) => t.slug).concat(categories);
   return {
     sort: f.sort === 'distance' && !hasLocations ? 'start_time' : f.sort,
     order: f.sortDirection,
     limit: f.limit,
     offset: f.offset,
     q: f.query?.trim() || undefined,
-    tag: tags.length ? tags : undefined,
+    category: categories.length ? categories : undefined,
+    tag: f.tags.length ? f.tags : undefined,
     location: hasLocations
       ? f.locations.map((l) => `${l.latitude},${l.longitude}`)
       : undefined,
