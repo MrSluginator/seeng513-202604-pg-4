@@ -1,7 +1,8 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth-service';
 import { Icon } from '../../atoms/icon/icon';
+import { Size } from '../../../models/types';
 
 @Component({
   imports: [Icon],
@@ -13,7 +14,12 @@ export class ProfileButton {
   private readonly router = inject(Router);
   protected readonly auth = inject(AuthService);
 
+  id = input<string | null | undefined>();
+  username = input.required<string | null>();
+  size = input<Size>('l');
+
   onClick() {
-    this.router.navigate(['/profile']);
+    const params = this.id() ? { id: this.id() } : undefined;
+    this.router.navigate(['/profile'], { queryParams: params });
   }
 }

@@ -48,6 +48,7 @@ const makeEvent = (
   is_saved: false,
   created_at: new Date(),
   updated_at: new Date(),
+  creator_username: null,
   photos: [
     {
       id: '',

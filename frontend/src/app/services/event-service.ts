@@ -51,6 +51,12 @@ export class EventService {
     );
   }
 
+  getRandomEvent() {
+    return firstValueFrom(this.http.get(`${this.base}/random`)).then((res) =>
+      Event.parse(res)
+    );
+  }
+
   listEvents(filters: () => FilterProps) {
     return httpResource(
       () => ({

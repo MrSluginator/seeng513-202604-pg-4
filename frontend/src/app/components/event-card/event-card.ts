@@ -23,6 +23,7 @@ import { AuthService } from '../../services/auth-service';
 import { Tag } from '../../../models/tag.schema';
 import { FilterService } from '../../services/filter-service';
 import { EventService } from '../../services/event-service';
+import { ProfileButton } from '../../molecules/profile-button/profile-button';
 
 export type EventSize = 's' | 'm' | 'l' | 'xl';
 
@@ -36,6 +37,7 @@ export type EventSize = 's' | 'm' | 'l' | 'xl';
     Widget,
     Price,
     IconProgressBar,
+    ProfileButton,
   ],
   selector: 'f-event-card',
   styleUrl: './event-card.css',

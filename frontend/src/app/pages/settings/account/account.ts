@@ -17,7 +17,6 @@ import {
   validateStandardSchema,
 } from '@angular/forms/signals';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { toPatch } from '../../../../utils/format';
 import { z } from 'zod';
 import { AuthService } from '../../../services/auth-service';
 
@@ -41,6 +40,8 @@ export class Account {
     spark_rating: 0,
     account_type: 'standard',
     created_at: new Date(),
+    profile_picture_url: null,
+    social_links: {},
   });
 
   protected form = form(this.model, (path) => {
@@ -81,13 +82,7 @@ export class Account {
 
   protected save(): void {
     submit(this.form, async () => {
-      const patch = toPatch({
-        username: this.model().username,
-        phone_number: this.model().phone_number,
-      });
-      if (Object.keys(patch).length === 0) return;
-
-      await this.userApi.updateMe(patch);
+      await this.userApi.updateMe(this.model());
     });
   }
 }

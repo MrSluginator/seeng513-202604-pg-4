@@ -18,8 +18,8 @@
       <f-icon name="event" size="m" />
     </a>
     @if (auth.isLoggedIn()) {
-      <a class="link" routerLink="/settings" routerLinkActive="active">
-        <f-icon name="settings" size="m" />
+      <a class="link" routerLink="/profile" routerLinkActive="active">
+        <f-icon name="profile" size="m" />
       </a>
     } @else {
       <a class="link" routerLink="/sign_in" routerLinkActive="active">
@@ -59,7 +59,7 @@
       />
       @if (auth.isLoggedIn()) {
         <f-button icon="settings" (clicked)="onSettingsClick()" />
-        <f-profile-button />
+        <f-profile-button [username]="auth.user()?.username || null" />
       } @else {
         <f-button text="Sign In" (click)="onSignInClick()" />
       }

@@ -1,10 +1,4 @@
-import {
-  Component,
-  computed,
-  contentChild,
-  input,
-  TemplateRef,
-} from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { IconName } from '../../atoms/icon/icons';
 import { Icon } from '../../atoms/icon/icon';
 import { clamp } from '../../../utils/math';
