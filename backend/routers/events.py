@@ -11,6 +11,7 @@ from db.models.event_photo import EventPhoto
 from db.models.tag import Tag
 from db.models.user import User
 from deps import STANDARD, require_roles
+from event_photos import add_photos, clear_photos
 from event_filters import (
     EventFilters,
     SortField,
@@ -157,7 +158,7 @@ def create_event(
             )
 
     # Convert the request into event fields.
-    event_data = payload.model_dump(exclude={"tag_ids"})
+    event_data = payload.model_dump(exclude={"tag_ids", "photo_urls"})
 
     event = Event(
         **event_data,
@@ -166,6 +167,8 @@ def create_event(
     )
 
     db.add(event)
+    db.flush()
+    add_photos(db, event, payload.photo_urls, current_user.id)
     db.commit()
     db.refresh(event)
 
@@ -209,6 +212,7 @@ def update_event(
 
     updates = payload.model_dump(exclude_unset=True)
     tag_ids = updates.pop("tag_ids", None)
+    photo_urls = updates.pop("photo_urls", None)
 
     # Validate the resulting event, including values not being changed.
     start_time = updates.get("start_time", event.start_time)
@@ -260,6 +264,10 @@ def update_event(
             )
 
         event.tags = tags
+
+    if photo_urls is not None:
+        clear_photos(db, event)
+        add_photos(db, event, photo_urls, current_user.id)
 
     # Apply the supplied field changes.
     for field, value in updates.items():

@@ -1,4 +1,5 @@
 import uuid
+import re
 from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Annotated, Any, Literal
@@ -30,6 +31,27 @@ Title = Annotated[
 ]
 
 Price = Annotated[Decimal, Field(ge=0, max_digits=10, decimal_places=2)]
+
+
+MAX_PHOTOS = 10
+WEB_URL = re.compile(r"https?://[^\s<>\"']+")
+
+
+def _check_photo_urls(urls: list[str] | None) -> list[str] | None:
+    """Only plain http(s) links, so a javascript: or data: URL is never stored."""
+    if urls is None:
+        return None
+    cleaned = []
+    for url in urls:
+        url = url.strip()
+        if len(url) > 2000 or not WEB_URL.fullmatch(url):
+            raise ValueError(
+                "photo_urls must be http(s) links of at most 2000 characters"
+            )
+        cleaned.append(url)
+    if len(set(cleaned)) != len(cleaned):
+        raise ValueError("Duplicate photo URLs are not allowed")
+    return cleaned
 
 
 def _as_utc(value: datetime | None) -> datetime | None:
@@ -64,11 +86,17 @@ class EventCreate(BaseModel):
     longitude: Decimal | None = Field(default=None, ge=-180, le=180)
 
     tag_ids: list[uuid.UUID] = Field(default_factory=list)
+    photo_urls: list[str] = Field(default_factory=list, max_length=MAX_PHOTOS)
 
     @field_validator("start_time", "end_time", "recurrence_end_date")
     @classmethod
     def assume_utc(cls, value: datetime | None) -> datetime | None:
         return _as_utc(value)
+
+    @field_validator("photo_urls")
+    @classmethod
+    def check_photos(cls, value: list[str]) -> list[str]:
+        return _check_photo_urls(value)
 
     @model_validator(mode="after")
     def validate_event(self):
@@ -122,18 +150,24 @@ class EventUpdate(BaseModel):
     longitude: Decimal | None = Field(default=None, ge=-180, le=180)
 
     tag_ids: list[uuid.UUID] | None = None
+    photo_urls: list[str] | None = Field(default=None, max_length=MAX_PHOTOS)
 
     @field_validator("start_time", "end_time", "recurrence_end_date")
     @classmethod
     def assume_utc(cls, value: datetime | None) -> datetime | None:
         return _as_utc(value)
 
+    @field_validator("photo_urls")
+    @classmethod
+    def check_photos(cls, value: list[str] | None) -> list[str] | None:
+        return _check_photo_urls(value)
+
     @model_validator(mode="after")
     def validate_update(self):
         if not self.model_fields_set:
             raise ValueError("At least one field must be provided")
 
-        for field in ("title", "recurrence_pattern", "currency", "tag_ids"):
+        for field in ("title", "recurrence_pattern", "currency", "tag_ids", "photo_urls"):
             if field in self.model_fields_set and getattr(self, field) is None:
                 raise ValueError(f"{field} cannot be null")
 
