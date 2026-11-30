@@ -10,6 +10,7 @@ from db.database import get_db
 from db.models.event import Event
 from db.models.review import Review
 from db.models.user import User
+from db.models.user_settings import UserSettings
 from deps import ADMIN, STANDARD, get_current_user, require_roles
 from schemas import (
     ReviewCreate,
@@ -44,11 +45,21 @@ def _update_event_rating(db: Session, event: Event) -> None:
     event.review_count = count
 
 
-def _with_username(review: Review, username: str, sparks: int) -> ReviewSummary:
+def _with_username(
+    review: Review, username: str, sparks: int, avatar_url: str | None = None
+) -> ReviewSummary:
     result = ReviewSummary.model_validate(review)
     result.username = username
     result.author_sparks = sparks
+    result.author_avatar_url = avatar_url
     return result
+
+
+def _avatar_of(db: Session, user_id: uuid.UUID) -> str | None:
+    """The user's profile picture link, or None if they haven't set one."""
+    return db.scalar(
+        select(UserSettings.profile_picture_url).where(UserSettings.user_id == user_id)
+    )
 
 
 @router.get(
@@ -72,8 +83,9 @@ def list_reviews(
     total = db.scalar(select(func.count()).select_from(Review).where(*conditions))
 
     stmt = (
-        select(Review, User.username, User.spark_rating)
+        select(Review, User.username, User.spark_rating, UserSettings.profile_picture_url)
         .join(User, User.id == Review.user_id)
+        .outerjoin(UserSettings, UserSettings.user_id == User.id)
         .where(*conditions)
         .order_by(Review.created_at.desc(), Review.id)
         .limit(limit)
@@ -84,7 +96,7 @@ def list_reviews(
 
     return ReviewList(
         total=total or 0,
-        items=[_with_username(review, name, sparks) for review, name, sparks in rows],
+        items=[_with_username(review, name, sparks, avatar) for review, name, sparks, avatar in rows],
     )
 
 
@@ -144,7 +156,7 @@ def create_review(
         )
 
     db.refresh(review)
-    return _with_username(review, current_user.username, current_user.spark_rating)
+    return _with_username(review, current_user.username, current_user.spark_rating, _avatar_of(db, current_user.id))
 
 
 @router.patch(
@@ -181,7 +193,7 @@ def update_review(
     db.commit()
     db.refresh(review)
 
-    return _with_username(review, current_user.username, current_user.spark_rating)
+    return _with_username(review, current_user.username, current_user.spark_rating, _avatar_of(db, current_user.id))
 
 
 @router.delete(
