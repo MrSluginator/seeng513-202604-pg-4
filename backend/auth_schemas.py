@@ -9,6 +9,26 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 AccountType = Literal["standard", "organizer", "admin"]
 
+SOCIAL_SITES = (
+    "instagram",
+    "twitter",
+    "facebook",
+    "tiktok",
+    "youtube",
+    "linkedin",
+    "website",
+)
+WEB_URL = re.compile(r"https?://[^\s<>\"']+")
+
+
+def _web_url(value: str, what: str, max_length: int) -> str:
+    """Only plain http(s) links, so a javascript: or data: URL is never stored."""
+    if len(value) > max_length or not WEB_URL.fullmatch(value):
+        raise ValueError(
+            f"{what} must be an http(s) link of at most {max_length} characters"
+        )
+    return value
+
 
 class SignupRequest(BaseModel):
     username: str = Field(min_length=3, max_length=50, pattern=r"^[A-Za-z0-9_]+$")
@@ -71,6 +91,8 @@ class UserMe(BaseModel):
     account_type: str
     spark_rating: int
     created_at: datetime
+    profile_picture_url: str | None = None
+    social_links: dict[str, str] = Field(default_factory=dict)
 
 
 class AuthResponse(BaseModel):
@@ -92,6 +114,8 @@ class ProfileUpdate(BaseModel):
         None, min_length=3, max_length=50, pattern=r"^[A-Za-z0-9_]+$"
     )
     phone_number: str | None = Field(None, max_length=20)
+    profile_picture_url: str | None = Field(None, max_length=500)
+    social_links: dict[str, str] | None = None
 
     @field_validator("phone_number")
     @classmethod
@@ -104,6 +128,34 @@ class ProfileUpdate(BaseModel):
         if not re.fullmatch(r"[0-9+()\-. ]{7,20}", value):
             raise ValueError("phone_number must be 7-20 digits, spaces or + ( ) - .")
         return value
+
+    @field_validator("profile_picture_url")
+    @classmethod
+    def check_picture(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        value = value.strip()
+        if value == "":
+            return None
+        return _web_url(value, "profile_picture_url", 500)
+
+    @field_validator("social_links")
+    @classmethod
+    def check_links(cls, value: dict[str, str] | None) -> dict[str, str]:
+        if value is None:
+            return {}
+        cleaned: dict[str, str] = {}
+        for site, link in value.items():
+            site = site.strip().lower()
+            if site not in SOCIAL_SITES:
+                raise ValueError(
+                    f"social_links can only use: {', '.join(SOCIAL_SITES)}"
+                )
+            link = link.strip()
+            if link == "":
+                continue
+            cleaned[site] = _web_url(link, f"social_links.{site}", 300)
+        return cleaned
 
 
 class PreferredTagsUpdate(BaseModel):

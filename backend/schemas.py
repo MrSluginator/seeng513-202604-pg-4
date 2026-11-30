@@ -197,6 +197,10 @@ class EventSummary(BaseModel):
     creator_sparks: int | None = Field(
         None, validation_alias=AliasPath("creator", "spark_rating")
     )
+    creator_id: uuid.UUID | None = None
+    creator_username: str | None = Field(
+        None, validation_alias=AliasPath("creator", "username")
+    )
     tags: list[TagSummary] = Field(default_factory=list)
     photos: list[PhotoSummary] = Field(
         default_factory=list,
@@ -217,7 +221,6 @@ class EventDetail(EventSummary):
     recurrence_end_date: datetime | None = None
     crowd_by_hour: dict[str, Any]
     shares_count: int
-    creator_id: uuid.UUID | None = None
     created_at: datetime
     updated_at: datetime
 

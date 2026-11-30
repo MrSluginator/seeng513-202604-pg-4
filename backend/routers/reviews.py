@@ -10,7 +10,7 @@ from db.database import get_db
 from db.models.event import Event
 from db.models.review import Review
 from db.models.user import User
-from deps import ADMIN, get_current_user
+from deps import ADMIN, STANDARD, get_current_user, require_roles
 from schemas import (
     ReviewCreate,
     ReviewList,
@@ -97,7 +97,7 @@ def create_review(
     event_id: uuid.UUID,
     payload: ReviewCreate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_roles(STANDARD)),
 ):
     """Create a review for an event."""
     event = db.get(Event, event_id)
@@ -155,7 +155,7 @@ def update_review(
     review_id: uuid.UUID,
     payload: ReviewUpdate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_roles(STANDARD)),
 ):
     """Update the current user's review."""
     review = db.get(Review, review_id)
@@ -220,7 +220,7 @@ def spark_review(
     review_id: uuid.UUID,
     payload: SparkVote | None = None,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_roles(STANDARD)),
 ):
     """Give the review a spark (+1, the default) or send {"amount": -1} to take
     one away. The reviewer's sparks change by that much."""

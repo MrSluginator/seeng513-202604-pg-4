@@ -10,7 +10,7 @@ from db.models.event import Event
 from db.models.event_photo import EventPhoto
 from db.models.tag import Tag
 from db.models.user import User
-from deps import get_current_user, require_roles
+from deps import STANDARD, require_roles
 from event_filters import (
     EventFilters,
     SortField,
@@ -293,7 +293,7 @@ def spark_event(
     event_id: uuid.UUID,
     payload: SparkVote | None = None,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_roles(STANDARD)),
 ):
     """Give the event a spark (+1, the default) or send {"amount": -1} to take
     one away. The organizer's sparks change by that much."""
