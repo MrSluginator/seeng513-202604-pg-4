@@ -29,7 +29,7 @@ export class UserService {
     );
   }
 
-  updateMe(changes: z.input<typeof ProfileUpdate>): Observable<UserMe> {
+  updateMe(changes: ProfileUpdate): Observable<UserMe> {
     return defer(() => {
       const body = ProfileUpdate.parse(changes);
       return this.http.patch<unknown>(this.base, body);

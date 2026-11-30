@@ -1,7 +1,11 @@
 <div class="comment">
   <div class="header">
     <div class="user">
-      <h3>{{ review()?.username }}</h3>
+      <f-profile-button
+        [id]="review().user_id"
+        [username]="review().username"
+        size="s"
+      />
       <f-icon-progress-bar
         [value]="review()?.rating ?? 0"
         iconName="spark"
@@ -11,6 +15,7 @@
       />
     </div>
     <f-button
+      class="spark"
       icon="spark"
       [pressed]="sparked()"
       [label]="sparkLabel()"
