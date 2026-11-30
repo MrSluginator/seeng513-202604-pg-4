@@ -1,0 +1,15 @@
+<!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+<dialog
+  #dialog
+  aria-labelledby="review-title"
+  (click)="onBackdropClick($event)"
+>
+  <main class="dialog">
+    <div class="header">
+      <h3>Share Event</h3>
+      <div class="actions">
+        <f-button text="Copy Link" (clicked)="copy()" [disabled]="copied()" />
+      </div>
+    </div>
+  </main>
+</dialog>

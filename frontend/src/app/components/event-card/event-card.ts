@@ -6,6 +6,7 @@ import {
   input,
   linkedSignal,
   signal,
+  viewChild,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
@@ -24,6 +25,7 @@ import { Tag } from '../../../models/tag.schema';
 import { FilterService } from '../../services/filter-service';
 import { EventService } from '../../services/event-service';
 import { ProfileButton } from '../../molecules/profile-button/profile-button';
+import { ShareDialog } from '../../dialogs/share-dialog/share-dialog';
 
 export type EventSize = 's' | 'm' | 'l' | 'xl';
 
@@ -38,6 +40,7 @@ export type EventSize = 's' | 'm' | 'l' | 'xl';
     Price,
     IconProgressBar,
     ProfileButton,
+    ShareDialog,
   ],
   selector: 'f-event-card',
   styleUrl: './event-card.css',
@@ -55,12 +58,13 @@ export class EventCard {
   readonly detail = computed(() => this.event() as EventDetail);
   readonly size = input.required<EventSize>();
   readonly link = input(true);
-  protected readonly reviewOpen = signal(false);
 
   // Starts from event().defaultSaved and resets if a different event is passed in
   protected readonly saved = linkedSignal(() => this.event().is_saved);
   protected readonly sparked = signal(false);
   protected readonly pending = signal(false);
+
+  readonly shareDialog = viewChild.required(ShareDialog);
 
   protected readonly timeLabel = computed(() => {
     const time = this.event().time;
@@ -123,6 +127,6 @@ export class EventCard {
   }
 
   protected onShare(): void {
-    console.log('share');
+    this.shareDialog().open();
   }
 }

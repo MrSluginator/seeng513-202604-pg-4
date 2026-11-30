@@ -23,6 +23,8 @@
   </div>
 </ng-template>
 
+<f-share-dialog [event]="event()" />
+
 <div class="card" [class]="size()">
   @if (size() === 'm') {
     <ng-container [ngTemplateOutlet]="interactables" />

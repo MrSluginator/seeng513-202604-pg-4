@@ -1,6 +1,5 @@
 import {
   afterNextRender,
-  ChangeDetectionStrategy,
   Component,
   DestroyRef,
   ElementRef,
@@ -43,7 +42,6 @@ function dateRangeValidator(
   imports: [IconProgressBar, ReactiveFormsModule, Slider, TextField, Button],
   styleUrl: './review-dialog.css',
   templateUrl: './review-dialog.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ReviewDialog {
   readonly event = input.required<Event>();
