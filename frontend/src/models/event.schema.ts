@@ -45,7 +45,7 @@ const processEvent = (raw: Record<string, unknown>) => {
 };
 
 const flattenEvent = (data: z.infer<typeof EventForm>) => {
-  const { time, price, location, tags, ...rest } = data;
+  const { time, price, location, tags, photos, ...rest } = data;
   return {
     ...rest,
     start_time: time?.start_time ?? null,
@@ -62,6 +62,7 @@ const flattenEvent = (data: z.infer<typeof EventForm>) => {
     longitude: location?.longitude ?? null,
 
     tag_ids: tags.map((t) => t.id),
+    photo_urls: photos.map((p) => p.url),
   };
 };
 
