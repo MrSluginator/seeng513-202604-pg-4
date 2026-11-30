@@ -1,3 +1,4 @@
+import { Graph } from './../../molecules/graph/graph';
 import {
   Component,
   computed,
@@ -26,7 +27,14 @@ import { EventService } from '../../services/event-service';
 import { FilterService } from '../../services/filter-service';
 
 @Component({
-  imports: [EventCard, AllCategories, FilterButton, TimeSlider, EventMap],
+  imports: [
+    EventCard,
+    Graph,
+    AllCategories,
+    FilterButton,
+    TimeSlider,
+    EventMap,
+  ],
   selector: 'f-heat-map',
   styleUrl: './heat-map.css',
   templateUrl: './heat-map.html',
@@ -111,6 +119,24 @@ export class HeatMap {
     const events = this.mappedEvents();
     if (!bounds) return events;
     return events.filter(({ lat, lng }) => bounds.contains([lat, lng]));
+  });
+
+  protected readonly selectedDetails = this.eventApi.getEventDetails(
+    this.selectedEventId
+  );
+  protected readonly timeLineData = computed(() => {
+    if (!this.selectedDetails.hasValue()) return [];
+    const raw = this.selectedDetails.value().crowd_by_hour;
+    const data = Object.entries(raw)
+      .map(([hour, crowd]) => {
+        return [Number.parseInt(hour) * 60, Number.parseFloat(crowd)] as [
+          number,
+          number,
+        ];
+      })
+      .sort((a, b) => a[0] - b[0]);
+    if (data.length) data.push([24 * 60, data[0][1]]);
+    return data;
   });
 
   constructor() {

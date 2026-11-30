@@ -42,6 +42,9 @@
   min-height: 460px;
   border-radius: 32px;
   overflow: hidden;
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
 }
 
 .column {
