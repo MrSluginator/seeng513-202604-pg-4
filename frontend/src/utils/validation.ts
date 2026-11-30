@@ -5,7 +5,8 @@ import { Range } from '../models/types';
 
 export const UUID_RE = /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}/;
 
-export function isUUID(id: string): boolean {
+export function isUUID(id: string | null): boolean {
+  if (!id) return false;
   return UUID_RE.test(id);
 }
 

@@ -26,11 +26,22 @@
         <f-filter-button />
       </div>
 
-      <f-time-slider
-        class="map-time-slider"
-        [(hour)]="selectedHour"
-        [authRequired]="heatmapAuthRequired()"
-      />
+      <div class="map-time">
+        <f-time-slider
+          class="map-time-slider"
+          [(hour)]="selectedHour"
+          [authRequired]="heatmapAuthRequired()"
+        />
+        @if (selectedEventId()) {
+          <f-graph
+            class="map-time-graph"
+            [title]="
+              selectedDetails.hasValue() ? selectedDetails.value().title : ''
+            "
+            [data]="timeLineData()"
+          />
+        }
+      </div>
     </div>
   </div>
 

@@ -69,9 +69,18 @@
   pointer-events: none;
 }
 
+.map-time {
+  display: flex;
+  flex: 1;
+}
+
 .map-time-slider {
   width: 100%;
   pointer-events: auto;
+}
+
+.map-time-graph {
+  display: none;
 }
 
 .map-category-selectors {
@@ -209,12 +218,31 @@
   }
 
   .map-controls {
-    inset: auto auto 16px 16px;
+    inset: 16px 16px 16px 16px;
     gap: 16px;
+    justify-content: flex-end;
+    align-items: flex-start;
+  }
+
+  .map-time {
+    display: flex;
+    align-items: stretch;
+    gap: 16px;
+    flex: none;
+    width: 100%;
   }
 
   .map-time-slider {
+    flex: none;
     width: auto;
+  }
+
+  .map-time-graph {
+    display: block;
+    flex: 1 1 0;
+    min-width: 0;
+    pointer-events: auto;
+    align-self: flex-end;
   }
 
   .map-category-selectors {

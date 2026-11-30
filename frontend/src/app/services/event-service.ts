@@ -44,7 +44,7 @@ export class EventService {
       : null;
   }
 
-  getEventDetails(id: () => string) {
+  getEventDetails(id: () => string | null) {
     return httpResource(
       () => (isUUID(id()) ? `${this.base}/${id()}` : undefined),
       { parse: EventDetail.parse }
