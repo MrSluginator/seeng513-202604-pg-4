@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { Button } from '../../atoms/button/button';
+import { clamp } from '../../../utils/math';
 
 @Component({
   selector: 'f-carousel',
@@ -38,7 +39,7 @@ export class Carousel<T> {
 
   protected goTo(i: number): void {
     const el = this.track()?.nativeElement;
-    const clamped = Math.max(0, Math.min(this.items().length - 1, i));
+    const clamped = clamp(0, this.items().length - 1, i);
     const slide = el?.children[clamped] as HTMLElement | undefined;
     if (!el || !slide) return;
     this.target = clamped;

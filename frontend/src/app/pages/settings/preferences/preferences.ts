@@ -96,7 +96,6 @@ export class Preferences {
   }
 
   protected save() {
-    console.log('save');
     this.loading.set(true);
     this.userApi
       .replacePreferredTags(this.preferredTags().map((tag) => tag.id))
