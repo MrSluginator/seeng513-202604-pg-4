@@ -59,7 +59,10 @@
       />
       @if (auth.isLoggedIn()) {
         <f-button icon="settings" (clicked)="onSettingsClick()" />
-        <f-profile-button [username]="auth.user()?.username || null" />
+        <f-profile-button
+          [username]="auth.user()?.username || null"
+          [avatar]="auth.user()?.profile_picture_url ?? null"
+        />
       } @else {
         <f-button text="Sign In" (click)="onSignInClick()" />
       }

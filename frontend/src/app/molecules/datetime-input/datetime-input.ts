@@ -6,7 +6,6 @@ import {
   model,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { FormValueControl } from '@angular/forms/signals';
 import { Range } from '../../../models/types';
 import { RecurrencePattern, Time } from '../../../models/time.schema';
 import { Slider, SliderValue } from '../../atoms/slider/slider';
@@ -104,7 +103,7 @@ const DETAILS_FOR: Record<string, DetailKind[]> = {
 
 const NON_RECURRING = new Set<string>(['none', 'one-time']);
 
-const EMPTY_TIME: Time = {
+export const EMPTY_TIME: Time = {
   start_time: null,
   end_time: null,
   recurrence_pattern: 'none',

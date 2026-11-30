@@ -16,9 +16,11 @@ export class ProfileButton {
 
   id = input<string | null | undefined>();
   username = input.required<string | null>();
+  avatar = input.required<string | null>();
   size = input<Size>('l');
 
   onClick() {
+    console.log(this.avatar());
     const params = this.id() ? { id: this.id() } : undefined;
     this.router.navigate(['/profile'], { queryParams: params });
   }

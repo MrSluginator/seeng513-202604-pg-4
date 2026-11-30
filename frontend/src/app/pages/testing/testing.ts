@@ -20,7 +20,11 @@ import {
 } from '../../components/event-grid/event-grid';
 import { EventCard, EventSize } from '../../components/event-card/event-card';
 import { Divider } from '../../atoms/divider/divider';
-import { DatetimeInput } from '../../molecules/datetime-input/datetime-input';
+import {
+  DatetimeInput,
+  EMPTY_TIME,
+} from '../../molecules/datetime-input/datetime-input';
+import { EMPTY } from 'rxjs';
 
 // Adjust the fields to match your real Event model
 const makeEvent = (
@@ -49,6 +53,7 @@ const makeEvent = (
   created_at: new Date(),
   updated_at: new Date(),
   creator_username: null,
+  creator_avatar_url: null,
   photos: [
     {
       id: '',
@@ -98,6 +103,7 @@ export class Testing {
   // ---------- Range filter ----------
   protected readonly priceControl = new FormControl<RangeFilterValue>(null);
   protected readonly formatPrice = (v: number) => `$${v}`;
+  time = signal(EMPTY_TIME);
 
   protected setPrice(): void {
     this.priceControl.setValue([30, 60]);
