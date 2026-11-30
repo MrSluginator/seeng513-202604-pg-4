@@ -82,6 +82,7 @@ const EventBase = z.object({
 
   creator_id: z.guid().nullable(),
   creator_username: z.string().nullable(),
+  creator_avatar_url: z.url().nullable(),
   photos: z.array(Photo),
   tags: z.array(Tag),
 

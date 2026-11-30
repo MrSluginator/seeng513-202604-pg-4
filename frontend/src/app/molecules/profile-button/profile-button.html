@@ -1,10 +1,10 @@
 <button class="button" (click)="onClick()">
-  <f-icon
-    class="avatar"
-    name="profile"
-    [size]="size()"
-    color="s5"
-    [fill]="true"
-  />
+  <div class="avatar" [style]="`--size: var(--icon-${size()})`">
+    @if (avatar(); as url) {
+      <img [src]="url" alt="Avatar" />
+    } @else {
+      <f-icon class="avatar" name="profile" [size]="size()" color="n0" />
+    }
+  </div>
   <h3 class="username">{{ username() || 'Username' }}</h3>
 </button>

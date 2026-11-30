@@ -274,10 +274,6 @@
   text-align: left;
   order: 3;
 
-  h3 {
-    flex: 1;
-  }
-
   p {
     flex: 1;
     min-height: 0;
@@ -315,9 +311,31 @@
 .actions {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   flex-wrap: wrap;
   gap: 10px;
   align-self: stretch;
+  container-type: inline-size;
+  container-name: actions;
+}
+
+.creator {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1 1 0;
+  min-width: min-content;
+}
+
+.creator-text {
+  margin: 0;
+  white-space: nowrap;
+}
+
+@container actions (max-width: 480px) {
+  .creator-text {
+    display: none;
+  }
 }
 
 .interactables {
