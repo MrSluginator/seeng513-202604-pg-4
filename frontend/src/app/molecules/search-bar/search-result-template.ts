@@ -17,7 +17,9 @@ export class SearchResultTemplate<T> {
   readonly fSearchResult = input<SearchFn<T> | ''>('');
 
   static ngTemplateContextGuard<T>(
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     _dir: SearchResultTemplate<T>,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     _ctx: unknown
   ): _ctx is SearchResultContext<T> {
     return true;

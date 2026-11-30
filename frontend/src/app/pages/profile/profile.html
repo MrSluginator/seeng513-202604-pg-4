@@ -1,67 +1,109 @@
-<main class="profile">
-  <section class="hero">
-    <div class="data">
-      <div class="data-item">
-        @if (sparks.hasValue()) {
-          <f-icon name="spark" />
-          <small>{{ sparks.value().spark_rating }} sparks</small>
-        }
+@if (user.hasValue()) {
+  <main class="profile">
+    <section class="hero">
+      <div class="data">
+        <div class="data-item">
+          @if (sparks.hasValue()) {
+            <f-icon name="spark" />
+            <small>{{ sparks.value().spark_rating }} sparks</small>
+          }
+        </div>
       </div>
-    </div>
-    <div class="info">
-      <h1 class="username">{{ user()?.username }}</h1>
-      <p class="bio">{{ 'Bio goes here' }}</p>
+      <div class="info">
+        <h1 class="username">{{ user.value().username }}</h1>
+        <p class="bio">{{ 'Bio goes here' }}</p>
 
-      <div class="socials">
-        @for (s of socials(); track s.label) {
-          <a
-            class="pill"
-            [href]="s.url"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {{ s.label }}
-          </a>
-        }
+        <div class="socials">
+          @for (s of socials(); track s.label) {
+            <a
+              class="pill"
+              [href]="s.url"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {{ s.label }}
+            </a>
+          }
+        </div>
       </div>
-    </div>
 
-    <div class="profileContainer">
-      <div class="profilePicture" aria-hidden="true"></div>
-      @if (!isMe()) {
-        <f-button
-          class="profileButton"
-          icon="spark"
-          aria-label="Donate spark"
-          [pressed]="sparked()"
-          (clicked)="onSpark()"
-        />
-      }
-    </div>
-  </section>
-
-  <section class="events">
-    <div class="events-header">
-      <h2>
-        {{
-          isMe()
-            ? 'Your events'
-            : `${user() ? user()!.username : 'Someone'}'s events`
-        }}
-      </h2>
       @if (isMe()) {
-        <f-button
-          text="Create new event"
-          (click)="createEvent()"
-          [disabled]="user()?.account_type === 'standard'"
-        />
+        <f-button class="settings" icon="settings" (click)="onSettings()" />
       }
-    </div>
 
-    <f-event-grid
-      size="m"
-      [events]="events()"
-      [display]="{ type: 'grid', hidden: false }"
-    />
-  </section>
-</main>
+      <div class="profileContainer">
+        <div class="profilePicture" aria-hidden="true">
+          @if (user.value().profile_picture_url; as url) {
+            <img [src]="url" alt="Avatar" />
+          } @else {
+            <f-icon name="profile" color="n0" size="xl" />
+          }
+        </div>
+        @if (!isMe()) {
+          <f-button
+            class="profileButton"
+            icon="spark"
+            aria-label="Donate spark"
+            [pressed]="sparked()"
+            (clicked)="onSpark()"
+            [disabled]="true"
+          />
+        }
+      </div>
+    </section>
+
+    <section class="events">
+      <div class="events-header">
+        <h2>
+          {{ isMe() ? 'Your events' : `${user.value().username}'s events` }}
+        </h2>
+        @if (isMe()) {
+          <f-button
+            text="Create new event"
+            (click)="createEvent()"
+            [disabled]="user.value().is_organizer || true"
+          />
+        }
+      </div>
+      <div class="feed-header">
+        <div class="tags">
+          <small>Showing items with the following tags:</small>
+          @for (tag of filterSvc.filters().tags; track tag.id) {
+            <f-widget
+              [text]="tag.name"
+              icon="times"
+              (click)="filterSvc.removeTag(tag)"
+            />
+          }
+        </div>
+        <div class="filters">
+          <f-menu-button
+            class="sort"
+            #menu
+            [options]="sortOptions"
+            [value]="filterSvc.filters().sort"
+            [text]="`Sort: ${menu.selectedLabel() ?? 'Relevance'}`"
+            label="Sort search results"
+            [align]="'end'"
+          />
+          <f-search-bar
+            class="search"
+            placeholder="Search events..."
+            [search]="search"
+            (resultSelected)="selectEvent($event)"
+          />
+          <f-filter-button />
+        </div>
+      </div>
+      <f-event-grid
+        class="event-grid"
+        size="m"
+        [events]="events()"
+        [display]="{ type: 'grid', hidden: false }"
+      />
+    </section>
+  </main>
+  <f-footer />
+} @else {
+  <main>User not found please return to main page</main>
+}

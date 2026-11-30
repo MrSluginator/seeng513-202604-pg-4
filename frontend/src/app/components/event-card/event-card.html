@@ -109,8 +109,16 @@
 
     @if (size() === 'l' || size() === 'xl') {
       <div class="description">
-        <div class="row">
-          <h3>About</h3>
+        <div class="row between">
+          @if (size() === 'xl') {
+            <f-profile-button
+              [id]="event().creator_id"
+              [username]="event().creator_username"
+              size="s"
+            />
+          } @else {
+            <h3>About</h3>
+          }
           <ng-container [ngTemplateOutlet]="interactables" />
         </div>
         <p>{{ event().summary }}</p>

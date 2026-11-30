@@ -1,5 +1,13 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
 .profile {
-  padding: 0 clamp(16px, 4vw, 56px) 48px;
+  /* padding: 0 clamp(16px, 4vw, 56px) 48px; */
+  padding: 0 20px 20px;
+  flex: 1;
 }
 
 .profileContainer {
@@ -8,10 +16,21 @@
 }
 
 .profilePicture {
+  display: flex;
   width: clamp(100px, 14vw, 180px);
   aspect-ratio: 1;
   border-radius: 50%;
   background-color: var(--p7);
+  justify-content: center;
+  align-items: center;
+  contain: size;
+  overflow: hidden;
+}
+
+.profilePicture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .profileButton {
@@ -25,7 +44,7 @@
   justify-content: flex-end;
   align-items: center;
   gap: 24px;
-  padding: 48px 0 32px;
+  padding: 48px 20px 32px;
 }
 
 .info {
@@ -59,6 +78,10 @@
   margin: 0 0 12px;
 }
 
+.event-grid {
+  flex: 1;
+}
+
 .socials {
   display: flex;
   flex-wrap: wrap;
@@ -70,12 +93,65 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 24px;
 }
 
 .events-header h2 {
   margin: 0;
   font-size: 2rem;
+}
+
+.events {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.feed-header {
+  display: flex;
+  justify-content: space-between;
+  position: sticky;
+  top: 132px;
+  z-index: 9;
+  background-color: color-mix(in srgb, var(--n0) 80%, transparent);
+  border-radius: 16px;
+  padding-left: 10px;
+
+  @media (max-width: 768px) {
+    justify-content: stretch;
+    top: 20px;
+  }
+}
+
+.tags,
+.filters {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  @media (max-width: 768px) {
+    width: 100%;
+  }
+}
+
+.tags,
+.sort {
+  @media (max-width: 768px) {
+    display: none;
+  }
+}
+.sort {
+  min-width: 220px;
+}
+
+.search {
+  width: 100%;
+  @media (min-width: 768px) {
+    display: none;
+  }
+}
+
+.settings {
+  display: none;
 }
 
 @media (max-width: 768px) {
@@ -87,17 +163,22 @@
     padding: 32px 0 24px; /* .profile already pads the sides */
   }
 
-  /* Row 1: picture on the left, info beside it */
   .profileContainer {
-    order: 2;
+    order: 1;
   }
 
   .info {
-    order: 1;
+    order: 2;
     flex: 1;
-    min-width: 0; /* lets long usernames wrap instead of overflowing */
-    align-items: flex-end;
+    min-width: 0;
+    align-items: flex-start;
     text-align: left;
+  }
+
+  .settings {
+    display: block;
+    order: 3;
+    align-self: flex-start;
   }
 
   .username {
@@ -110,7 +191,7 @@
 
   /* Row 2: data underneath, full width */
   .data {
-    order: 3;
+    order: 4;
     flex: 0 0 100%;
     align-self: auto;
     align-items: center;

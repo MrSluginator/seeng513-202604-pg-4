@@ -58,3 +58,7 @@ export const PhoneNumber = z
     message: 'phone_number must be 7-20 digits, spaces or + ( ) - .',
   })
   .nullish();
+
+export const WebUrl = z.url({
+  protocol: /^https?$/,
+});

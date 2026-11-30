@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { FilterService } from '../../services/filter-service';
 import { EventService } from '../../services/event-service';
 import { NavbarService } from '../../services/navbar-service';
@@ -53,7 +53,6 @@ export class Saved {
       })) || []
   );
   protected readonly sortOptions: MenuOption[] = SORT_OPTIONS;
-  protected sortLabel = signal<string>('');
 
   protected readonly search: SearchFn<Event> = async (query) => {
     const res = await this.savedEventApi.fetchSavedEvents({
@@ -78,7 +77,7 @@ export class Saved {
     this.filterSvc.patch({ sort: value as Sort });
   }
 
-  private selectEvent(result: SearchResult<Event>): void {
+  protected selectEvent(result: SearchResult<Event>): void {
     this.router.navigate(['/event', result.value.id]);
   }
 }

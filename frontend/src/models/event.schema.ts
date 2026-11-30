@@ -79,6 +79,8 @@ const EventBase = z.object({
   review_count: z.number().int().nonnegative(),
   rating: Decimal.pipe(z.number().min(0).max(5)).nullable(),
 
+  creator_id: z.guid().nullable(),
+  creator_username: z.string().nullable(),
   photos: z.array(Photo),
   tags: z.array(Tag),
 
@@ -86,7 +88,6 @@ const EventBase = z.object({
 });
 
 const EventDetailBase = EventBase.extend({
-  creator_id: z.guid().nullable(),
   description: z.string().nullable(),
   crowd_by_hour: z.record(z.string(), z.any()),
   shares_count: z.number().int().nonnegative(),
