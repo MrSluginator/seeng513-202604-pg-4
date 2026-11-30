@@ -83,7 +83,9 @@ def list_reviews(
     total = db.scalar(select(func.count()).select_from(Review).where(*conditions))
 
     stmt = (
-        select(Review, User.username, User.spark_rating, UserSettings.profile_picture_url)
+        select(
+            Review, User.username, User.spark_rating, UserSettings.profile_picture_url
+        )
         .join(User, User.id == Review.user_id)
         .outerjoin(UserSettings, UserSettings.user_id == User.id)
         .where(*conditions)
@@ -96,7 +98,10 @@ def list_reviews(
 
     return ReviewList(
         total=total or 0,
-        items=[_with_username(review, name, sparks, avatar) for review, name, sparks, avatar in rows],
+        items=[
+            _with_username(review, name, sparks, avatar)
+            for review, name, sparks, avatar in rows
+        ],
     )
 
 
@@ -156,7 +161,12 @@ def create_review(
         )
 
     db.refresh(review)
-    return _with_username(review, current_user.username, current_user.spark_rating, _avatar_of(db, current_user.id))
+    return _with_username(
+        review,
+        current_user.username,
+        current_user.spark_rating,
+        _avatar_of(db, current_user.id),
+    )
 
 
 @router.patch(
@@ -193,7 +203,12 @@ def update_review(
     db.commit()
     db.refresh(review)
 
-    return _with_username(review, current_user.username, current_user.spark_rating, _avatar_of(db, current_user.id))
+    return _with_username(
+        review,
+        current_user.username,
+        current_user.spark_rating,
+        _avatar_of(db, current_user.id),
+    )
 
 
 @router.delete(

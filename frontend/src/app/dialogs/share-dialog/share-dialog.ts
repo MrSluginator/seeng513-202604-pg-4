@@ -2,7 +2,6 @@ import {
   Component,
   ElementRef,
   input,
-  output,
   signal,
   viewChild,
 } from '@angular/core';

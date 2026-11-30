@@ -167,7 +167,13 @@ class EventUpdate(BaseModel):
         if not self.model_fields_set:
             raise ValueError("At least one field must be provided")
 
-        for field in ("title", "recurrence_pattern", "currency", "tag_ids", "photo_urls"):
+        for field in (
+            "title",
+            "recurrence_pattern",
+            "currency",
+            "tag_ids",
+            "photo_urls",
+        ):
             if field in self.model_fields_set and getattr(self, field) is None:
                 raise ValueError(f"{field} cannot be null")
 

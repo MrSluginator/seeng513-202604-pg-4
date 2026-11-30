@@ -1,6 +1,6 @@
 """
 Attach photo links to an event, or replace them.
-Photos are stored as links 
+Photos are stored as links
 """
 
 import mimetypes
