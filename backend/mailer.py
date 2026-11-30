@@ -10,7 +10,7 @@ logger = logging.getLogger("flare.mail")
 
 def reset_link(token: str) -> str:
     base = os.getenv("FRONTEND_URL", "http://localhost:4200").rstrip("/")
-    return f"{base}/reset-password?token={token}"
+    return f"{base}/reset-password/{token}"
 
 
 def send_reset_email(to: str, token: str) -> None:

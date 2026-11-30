@@ -20,6 +20,24 @@ export const LoginRequest = z.object({
   password: z.string().min(1).max(128),
 });
 
+export const ForgotPasswordRequest = z.object({
+  email: z.email(),
+});
+
+export const ResetPasswordRequest = z.object({
+  token: z.string().min(1).max(2000),
+  new_password: z.string().min(1).max(128),
+});
+
+export const ResetPasswordForm = z
+  .object({
+    new_password: z.string().min(1).max(128),
+    confirm_password: z.string(),
+  })
+  .refine((f) => f.new_password === f.confirm_password, {
+    message: 'Passwords must match',
+  });
+
 export const RoleUpdate = z.object({
   account_type: AccountType,
 });
@@ -52,6 +70,8 @@ export const PreferredTagsUpdate = z.strictObject({
 export type AccountType = z.infer<typeof AccountType>;
 export type SignupRequest = z.infer<typeof SignupRequest>;
 export type LoginRequest = z.infer<typeof LoginRequest>;
+export type ForgotPasswordRequest = z.infer<typeof ForgotPasswordRequest>;
+export type ResetPasswordRequest = z.infer<typeof ResetPasswordRequest>;
 export type RoleUpdate = z.infer<typeof RoleUpdate>;
 export type UserMe = z.infer<typeof UserMe>;
 export type AuthResponse = z.infer<typeof AuthResponse>;

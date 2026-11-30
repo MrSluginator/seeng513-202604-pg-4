@@ -57,6 +57,16 @@
   flex: 1;
 }
 
+.form-input {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  max-width: 600px;
+  height: 300px;
+  justify-content: flex-start;
+}
+
 .content {
   display: flex;
   padding: 40px;

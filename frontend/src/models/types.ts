@@ -58,3 +58,8 @@ export const PhoneNumber = z
     message: 'phone_number must be 7-20 digits, spaces or + ( ) - .',
   })
   .nullish();
+
+export const MessageResponse = z.object({
+  message: z.string(),
+});
+export type MessageResponse = z.infer<typeof MessageResponse>;

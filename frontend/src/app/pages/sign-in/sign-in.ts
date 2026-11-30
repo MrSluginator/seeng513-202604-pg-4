@@ -6,6 +6,7 @@ import { Router } from '@angular/router';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AuthService } from '../../services/auth-service';
 import {
+  ForgotPasswordRequest,
   LoginRequest,
   SignupRequest,
   Username,
@@ -127,5 +128,16 @@ export class SignIn {
   }
   toFacebook() {
     return;
+  }
+
+  forgotPassword() {
+    if (!this.loginModel().email) {
+      this.error.set('Please Enter your email to reset your password');
+      return;
+    }
+    const payload: ForgotPasswordRequest = { email: this.loginModel().email };
+    this.authApi.forgotPassword(payload).subscribe({
+      error: (err) => console.log(err),
+    });
   }
 }
