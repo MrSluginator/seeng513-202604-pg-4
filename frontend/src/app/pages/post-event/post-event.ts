@@ -36,6 +36,8 @@ import { scoreTagRelevance } from '../../../utils/search-score';
 import { EventService } from '../../services/event-service';
 import { Category } from '../../../models/category.schema';
 import { RangeFilter } from '../../molecules/range-filter/range-filter';
+import { Icon } from '../../atoms/icon/icon';
+import { PhotoFile } from '../../../models/photo.schema';
 
 const SUGGESTED_TAGS: Record<Category, Tag[]> = {
   food: [],
@@ -48,6 +50,7 @@ const SUGGESTED_TAGS: Record<Category, Tag[]> = {
 
 @Component({
   imports: [
+    Icon,
     FormField,
     Divider,
     SearchBar,
@@ -100,6 +103,7 @@ export class PostEvent {
 
   readonly previewOpen = signal(false); // mobile "Preview post" toggle
 
+  readonly photoUrl = signal('');
   readonly photos = computed(() => this.model().photos);
   readonly selectedTags = computed(() => this.model().tags);
   readonly suggestedTags = computed(() => {
@@ -149,12 +153,28 @@ export class PostEvent {
   }
 
   // ---- photos (URLs, not files) ----
+  onFiles(files: FileList | null) {
+    if (!files?.length) return;
+    const added: PhotoFile[] = Array.from(files)
+      .filter((f) => f.type.startsWith('image/'))
+      .map((file) => ({
+        id: crypto.randomUUID(),
+        file,
+        url: URL.createObjectURL(file),
+      }));
+    console.log(added);
+    added.forEach((photo) => {
+      this.addPhoto(photo.url);
+    });
+  }
+
   addPhoto(url: string) {
     const clean = url.trim();
     const photos = [...this.form.photos().value()];
     if (!clean || photos.some((p) => p.url === clean)) return;
     photos.push({ url: clean, is_cover: photos.length === 0 });
     this.setPhotos(photos);
+    this.photoUrl.set('');
   }
 
   removePhoto(url: string) {

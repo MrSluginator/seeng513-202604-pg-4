@@ -9,23 +9,24 @@
         [attr.data-invalid]="showError(form.photos)"
       >
         <h3>Photos</h3>
-        <div class="url-add">
+        <label class="dropzone">
+          <f-icon name="plus" size="xl" class="plus" color="p3" />
+          <small>Drop images here or click to browse</small>
           <input
-            #photoUrl
-            type="url"
-            placeholder="Paste an image URL..."
-            (keydown.enter)="
-              $event.preventDefault();
-              addPhoto(photoUrl.value);
-              photoUrl.value = ''
-            "
+            type="file"
+            accept="image/*"
+            multiple
+            hidden
+            (change)="onFiles($any($event.target).files)"
           />
-          <f-button
-            type="button"
-            text="Add"
-            (clicked)="addPhoto(photoUrl.value); photoUrl.value = ''"
-          />
-        </div>
+        </label>
+        <f-text-input
+          type="url"
+          placeholder="Paste an image URL..."
+          [(value)]="photoUrl"
+          (keydown.enter)="$event.preventDefault(); addPhoto(photoUrl())"
+        />
+        <f-button type="button" text="Add" (clicked)="addPhoto(photoUrl())" />
         @if (showError(form.photos)) {
           <small class="error" role="alert">{{
             firstError(form.photos)
@@ -53,7 +54,6 @@
           }
         </section>
 
-        <!-- NEW: the model has a required `summary`, but the old template had no input for it. -->
         <section
           class="field f-summary"
           [attr.data-invalid]="showError(form.summary)"
@@ -138,11 +138,11 @@
               }
             }
           } @else {
-            <p>
+            <small>
               Select a category to see suggested tags or search for them
               yourself.
-            </p>
-            <p>Please select a minimum of 3 tags.</p>
+            </small>
+            <small>Please select a minimum of 3 tags.</small>
           }
         </div>
         @if (showError(form.tags)) {
@@ -156,9 +156,6 @@
     <!-- Row 3 -->
     <div class="row">
       <div class="time-price-location">
-        <!-- TODO(signal-forms): time is { start_time, end_time } (Dates) now, not a
-             [low, high] hour tuple, so f-range-filter no longer fits. Uses a NEW
-             f-datetime-input (FormValueControl<Date>, code from earlier). -->
         <section
           class="field f-time"
           [attr.data-invalid]="showError(form.time.end_time)"
@@ -172,10 +169,6 @@
           }
         </section>
 
-        <!-- TODO(signal-forms): price is { price_min, price_max, currency } now.
-             Plain number inputs for now. To bring the slider back, change
-             f-range-filter to two inputs: low = model<number>(), high = model<number>(),
-             and bind them to form.price.price_min / price_max. -->
         <section
           class="field f-price"
           [attr.data-invalid]="showError(form.price)"
@@ -183,8 +176,8 @@
           <h3>Price ({{ model().price.currency }})</h3>
           <f-range-filter
             [formField]="form.price"
-            lowkey="price_min"
-            highkey="price_max"
+            lowKey="price_min"
+            highKey="price_max"
             [showToggle]="false"
             [rangeMin]="0"
             [rangeMax]="100"
@@ -195,7 +188,7 @@
           />
           @if (showError(form.price)) {
             <small class="error" role="alert">{{
-              firstError(form.price.price_max)
+              firstError(form.price)
             }}</small>
           }
         </section>
@@ -240,13 +233,14 @@
                 <img [src]="photo.url" alt="" />
               </button>
               <f-button
+                class="photo-button"
                 type="button"
                 icon="times"
                 (clicked)="removePhoto(photo.url)"
               />
             </div>
           } @empty {
-            <p>Your added images will appear here</p>
+            <small>Your added images will appear here</small>
           }
         </div>
       </section>
