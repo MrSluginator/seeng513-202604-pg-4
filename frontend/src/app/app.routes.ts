@@ -26,7 +26,7 @@ export const routes: Routes = [
   },
   {
     path: 'post',
-    canActivate: [roleGuard('organizer', 'admin')],
+    // canActivate: [roleGuard('organizer', 'admin')],
     loadComponent: () =>
       import('./pages/post-event/post-event').then((m) => m.PostEvent),
   },

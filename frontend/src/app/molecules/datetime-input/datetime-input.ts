@@ -120,7 +120,7 @@ const EMPTY_TIME: Time = {
 })
 export class DatetimeInput {
   // Form-control contract: [formField]="form.time" or [(value)]
-  readonly value = model<Time>(EMPTY_TIME);
+  readonly value = model.required<Time>();
   readonly touched = model(false);
   readonly disabled = input(false);
 
