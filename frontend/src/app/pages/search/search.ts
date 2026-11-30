@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
   input,
   signal,
@@ -26,6 +27,7 @@ import {
   SORT_OPTIONS,
 } from '../../../models/filters.schema';
 import { scoreEventRelevance } from '../../../utils/search-score';
+import z from 'zod';
 
 type SearchSort = 'relevance' | Sort;
 
@@ -74,12 +76,10 @@ export class Search {
   private readonly effectiveFilters = computed<FilterProps>(() => {
     const base = this.filterSvc.filters();
     const urlTag = this.trimmedTag();
+    const isGuid = urlTag && z.guid().safeParse(urlTag).success;
     const tags =
-      urlTag && !base.tags.some((t) => t.slug === urlTag || t.name === urlTag)
-        ? [
-            ...base.tags,
-            { id: urlTag, name: urlTag, slug: urlTag.toLowerCase() },
-          ]
+      isGuid && !base.tags.some((t) => t.id === urlTag)
+        ? [...base.tags, { id: urlTag, name: '', slug: '' }]
         : base.tags;
 
     const sortChoice = this.selectedSort();
@@ -120,6 +120,13 @@ export class Search {
   protected readonly totalCount = computed(() =>
     this.searchResults.hasValue() ? this.searchResults.value().total : 0
   );
+
+  constructor() {
+    effect(() => {
+      const error = this.searchResults.error();
+      if (error) console.error('Search failed:', error);
+    });
+  }
 
   protected onSortSelected(value: string): void {
     const sort = value as SearchSort;

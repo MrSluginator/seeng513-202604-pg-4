@@ -1,4 +1,4 @@
-import { Component, effect, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { Button } from '../../../atoms/button/button';
 import { Divider } from '../../../atoms/divider/divider';
@@ -57,7 +57,6 @@ export class Account {
   protected loading = signal(true);
 
   constructor() {
-    effect(() => console.log('form errors:', this.form().errorSummary()));
     this.userApi
       .getMe()
       .pipe(takeUntilDestroyed())

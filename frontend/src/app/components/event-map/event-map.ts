@@ -258,12 +258,6 @@ export class EventMap {
     show: boolean,
     heatPoints: HeatPoint[] | null
   ): void {
-    console.log('heat', {
-      show,
-      heatPoints: heatPoints?.length,
-      events: events.length,
-    });
-    console.log(heatPoints);
     if (!this.heatLayer) return;
     if (!show) {
       this.heatLayer.setLatLngs([]);

@@ -16,12 +16,16 @@
   --min-card: 300px; /* use 350px if this grid holds m cards */
 
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--min-card)), 1fr));
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(100%, var(--min-card)), 1fr)
+  );
   gap: 20px;
   justify-items: center;
 }
 
-.event-grid > f-event-card {   /* use your card's actual selector */
+.event-grid > f-event-card {
+  /* use your card's actual selector */
   --card-width: 100%;
   width: 100%;
 }

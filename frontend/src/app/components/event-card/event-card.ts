@@ -92,12 +92,7 @@ export class EventCard {
 
   protected searchTag(tag: Tag): void {
     this.filterSvc.addTag(tag);
-    this.router.navigate(['/'], { fragment: 'feed' }).then(() => {
-      document
-        .getElementById('feed')
-        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-    // this.router.navigate(['/search'], { queryParams: { tag } });
+    this.router.navigate(['/search']);
   }
 
   protected onSave(): void {
