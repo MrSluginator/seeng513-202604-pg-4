@@ -196,7 +196,7 @@ def process_pending(
             event = _existing_event(session, data)
             if event is None:
                 # No organizer: creator_id stays empty for scraped events.
-                event = Event(**data.model_dump(exclude={"tag_ids"}), creator_id=None)
+                event = Event(**data.model_dump(exclude={"tag_ids", "photo_urls"}), creator_id=None)
                 session.add(event)
                 session.flush()
                 _decorate(session, event, record.raw_data)
