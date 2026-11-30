@@ -38,6 +38,7 @@ import { Category } from '../../../models/category.schema';
 import { RangeFilter } from '../../molecules/range-filter/range-filter';
 import { Icon } from '../../atoms/icon/icon';
 import { PhotoFile } from '../../../models/photo.schema';
+import { firstValueFrom } from 'rxjs';
 
 const SUGGESTED_TAGS: Record<Category, Tag[]> = {
   food: [],
@@ -249,17 +250,14 @@ export class PostEvent {
     return `$${price}`;
   }
 
-  // ---- submit ----
   create() {
-    // submit() marks every field touched and only runs the callback when valid.
     submit(this.form, async () => {
-      // TODO(signal-forms): createEvent must take the flat JSON payload and use
-      // http.post(...) with JSON, not FormData. Dates serialize to ISO strings.
-      await this.eventApi.createEvent(EventCreate.parse(this.model()));
+      const payload = EventCreate.parse(this.model());
+      const created = await firstValueFrom(this.eventApi.createEvent(payload));
+      console.log(created);
     });
 
     if (this.form().invalid()) {
-      // wait for the error state to render before scrolling to it
       afterNextRender(
         () =>
           document
