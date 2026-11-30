@@ -235,6 +235,9 @@ class EventSummary(BaseModel):
     creator_username: str | None = Field(
         None, validation_alias=AliasPath("creator", "username")
     )
+    creator_avatar_url: str | None = Field(
+        None, validation_alias=AliasPath("creator", "settings", "profile_picture_url")
+    )
     tags: list[TagSummary] = Field(default_factory=list)
     photos: list[PhotoSummary] = Field(
         default_factory=list,
@@ -341,6 +344,7 @@ class ReviewSummary(BaseModel):
     rating: int
     content: str | None
     author_sparks: int | None = None
+    author_avatar_url: str | None = None
     created_at: datetime
     updated_at: datetime
 

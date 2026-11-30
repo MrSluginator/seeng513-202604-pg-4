@@ -113,7 +113,7 @@ def get_user_events(
     stmt = (
         select(Event)
         .options(
-            selectinload(Event.creator),
+            selectinload(Event.creator).selectinload(User.settings),
             selectinload(Event.tags),
             selectinload(Event.event_photo_links).selectinload(EventPhoto.photo),
         )
