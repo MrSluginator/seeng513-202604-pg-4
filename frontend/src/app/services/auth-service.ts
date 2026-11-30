@@ -5,10 +5,13 @@ import { environment } from '../../environments/environment';
 import {
   AccountType,
   AuthResponse,
+  ForgotPasswordRequest,
   LoginRequest,
+  ResetPasswordRequest,
   SignupRequest,
   UserMe,
 } from '../../models/user.schema';
+import { MessageResponse } from '../../models/types';
 
 const TOKEN_KEY = 'access_token';
 
@@ -41,10 +44,10 @@ export class AuthService {
     );
   }
 
-  login(payload: LoginRequest): Observable<AuthResponse> {
+  login(payload: LoginRequest) {
     return defer(() => {
       const body = LoginRequest.parse(payload);
-      return this.http.post<unknown>(`${this.base}/login`, body);
+      return this.http.post<AuthResponse>(`${this.base}/login`, body);
     }).pipe(
       map((res) => AuthResponse.parse(res)),
       tap((res) => this.setSession(res))
@@ -59,6 +62,26 @@ export class AuthService {
     }
     this._token.set(null);
     this._user.set(null);
+  }
+
+  forgotPassword(payload: ForgotPasswordRequest) {
+    return defer(() => {
+      const body = ForgotPasswordRequest.parse(payload);
+      return this.http.post<MessageResponse>(
+        `${this.base}/forgot-password`,
+        body
+      );
+    }).pipe(map((res) => MessageResponse.parse(res)));
+  }
+
+  resetPassword(payload: ResetPasswordRequest) {
+    return defer(() => {
+      const body = ResetPasswordRequest.parse(payload);
+      return this.http.post<MessageResponse>(
+        `${this.base}/reset-password`,
+        body
+      );
+    }).pipe(map((res) => MessageResponse.parse(res)));
   }
 
   private setSession(res: AuthResponse): void {

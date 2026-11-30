@@ -50,6 +50,13 @@ export const routes: Routes = [
   },
   { path: 'sign_in', redirectTo: 'login', pathMatch: 'full' },
   {
+    path: 'reset-password/:token',
+    loadComponent: () =>
+      import('./pages/reset-password/reset-password').then(
+        (m) => m.ResetPassword
+      ),
+  },
+  {
     path: 'event/:id',
     loadComponent: () =>
       import('./pages/event-details/event-details').then((m) => m.EventDetails),

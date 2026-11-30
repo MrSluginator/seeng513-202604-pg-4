@@ -11,6 +11,10 @@
 }
 
 .profileContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
   position: relative;
   flex-shrink: 0;
 }
@@ -154,6 +158,13 @@
   display: none;
 }
 
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
 @media (max-width: 768px) {
   .hero {
     flex-wrap: wrap;
@@ -177,8 +188,12 @@
 
   .settings {
     display: block;
+  }
+
+  .actions {
     order: 3;
     align-self: flex-start;
+    align-items: flex-end;
   }
 
   .username {

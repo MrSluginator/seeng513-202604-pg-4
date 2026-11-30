@@ -20,7 +20,11 @@
       <h3>{{ data().header }}</h3>
       <p>{{ data().text }}</p>
     </div>
-    <form novalidate (submit)="$event.preventDefault(); submitForm()">
+    <form
+      class="form-input"
+      novalidate
+      (submit)="$event.preventDefault(); submitForm()"
+    >
       @if (mode() === 'signup') {
         <f-text-input
           [formField]="signupForm.username"
@@ -40,9 +44,7 @@
           label="Password"
           placeholder="Create a password"
           [type]="passwordHidden() ? 'password' : 'label'"
-          [autocomplete]="
-            mode() === 'login' ? 'current-password' : 'new-password'
-          "
+          autocomplete="new-password"
           [showError]="true"
           [icon]="passwordHidden() ? 'eyeOpen' : 'eyeClosed'"
           [iconLabel]="passwordHidden() ? 'Show Password' : 'Hide Password'"
@@ -69,6 +71,7 @@
           (iconClicked)="togglePassword()"
         />
         <f-button type="submit" text="Log In" />
+        <f-button text="Forgot password?" (clicked)="forgotPassword()" />
       }
       @if (error(); as msg) {
         <p class="error" role="alert">{{ msg }}</p>

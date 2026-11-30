@@ -4,7 +4,11 @@ import { Button } from '../../../atoms/button/button';
 import { Divider } from '../../../atoms/divider/divider';
 import { TextInput } from '../../../atoms/text-input/text-input';
 import { UserService } from '../../../services/user-service';
-import { ProfileUpdate, UserMe } from '../../../../models/user.schema';
+import {
+  ForgotPasswordRequest,
+  ProfileUpdate,
+  UserMe,
+} from '../../../../models/user.schema';
 import {
   form,
   FormField,
@@ -14,6 +18,8 @@ import {
 } from '@angular/forms/signals';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { z } from 'zod';
+import { AuthService } from '../../../services/auth-service';
+import { Router } from '@angular/router';
 
 const ProfileUpdateForm = z.object(ProfileUpdate.shape);
 
@@ -25,6 +31,8 @@ const ProfileUpdateForm = z.object(ProfileUpdate.shape);
 })
 export class Account {
   private userApi = inject(UserService);
+  private auth = inject(AuthService);
+  private router = inject(Router);
 
   protected model = signal<UserMe>({
     id: '',
@@ -67,12 +75,21 @@ export class Account {
   }
 
   protected resetPassword(): void {
-    // TODO: trigger password reset flow
+    const payload: ForgotPasswordRequest = { email: this.model().email };
+    this.auth.forgotPassword(payload).subscribe({
+      next: (res) => console.log(res),
+      error: (err) => console.log(err),
+    });
   }
 
   protected save(): void {
     submit(this.form, async () => {
       await this.userApi.updateMe(this.model());
     });
+  }
+
+  protected logout() {
+    this.auth.logout();
+    this.router.navigate(['/']);
   }
 }
