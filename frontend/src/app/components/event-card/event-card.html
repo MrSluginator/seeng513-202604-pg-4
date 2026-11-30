@@ -106,7 +106,7 @@
         }
       </div>
     } @else {
-      {{ event().summary }}
+      <p class="summary">{{ event().summary }}</p>
     }
 
     @if (size() === 'l' || size() === 'xl') {

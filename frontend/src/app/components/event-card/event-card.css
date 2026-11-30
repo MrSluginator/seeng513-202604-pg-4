@@ -1,4 +1,6 @@
 .card {
+  --tag-height: 32px;
+  --stats-row: 24px;
   display: flex;
   flex-direction: column;
   align-self: center;
@@ -25,11 +27,13 @@
     border-radius: 16px;
     gap: 10px;
     padding: 10px;
+    height: min-content
   }
 
   &.m {
-    height: 350px;
-    width: 350px;
+    width: var(--card-width, 350px);
+    height: auto;
+    aspect-ratio: 1;
   }
 
   &.l {
@@ -38,10 +42,12 @@
     flex-direction: row-reverse;
     justify-content: center;
     max-width: 1200px;
+    height: 400px;
 
     @media (max-width: 768px) {
       flex-direction: column;
       max-width: 480px;
+      height: fit-content;
     }
   }
 
@@ -104,6 +110,7 @@
   align-self: stretch;
   padding: 20px;
   gap: 20px;
+  min-width: 0;
 
   .s & {
     padding: 0;
@@ -118,8 +125,12 @@
 
   .l & {
     flex: 1 0 0;
+    align-self: stretch;
+    min-height: 0;
 
     @media (max-width: 768px) {
+      flex: none;
+      min-height: auto;
       gap: 10px;
       padding: 0;
     }
@@ -132,6 +143,53 @@
     }
   }
 }
+/* fixed rows never shrink (all sizes) */
+.title-bar,
+.tags,
+.stats {
+  flex: none;
+}
+
+.info {
+  min-width: 0;
+
+  .l & {
+    align-self: stretch; /* fill the card's height instead of centering */
+    min-height: 0;
+  }
+}
+
+&.l {
+  height: 400px; /* 40 padding + 65 title + 32 tags + 24 stats + 60 gaps + ~180 description */
+
+  @media (max-width: 768px) {
+    height: auto; /* column layout: image 3/2 + fixed rows + fixed description */
+  }
+}
+
+.description {
+  .l & {
+    flex: 1 1 0; /* absorbs whatever space is left */
+    height: auto;
+    min-height: 0;
+    overflow: hidden;
+
+    p {
+      flex: none;
+      min-height: 0;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+      line-clamp: 3;
+    }
+
+    @media (max-width: 768px) {
+      flex: none;
+      height: 170px; /* no fixed card height here, so the description needs its own */
+    }
+  }
+}
 
 .title-bar {
   display: flex;
@@ -140,13 +198,29 @@
   align-self: stretch;
   container-type: inline-size;
   container-name: title-bar;
+  height: 65px;
+
+  .xl & {
+    height: auto;
+    min-height: 65px;
+  }
 
   h3 {
+    min-width: 0;
+    overflow-wrap: anywhere;
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     line-clamp: 2;
     overflow: hidden;
+  }
+
+  .xl & h3 {
+    display: block;
+    overflow: visible;
+    -webkit-line-clamp: unset;
+    line-clamp: unset;
+    overflow-wrap: anywhere;
   }
 
   @media (max-width: 768px) {
@@ -160,6 +234,15 @@
       align-items: flex-start;
     }
   }
+}
+
+.summary {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  height: 40px;
 }
 
 .rating {
@@ -191,15 +274,32 @@
 
 .tags {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
+  flex-wrap: nowrap;
+  align-items: center;
   align-self: stretch;
   gap: 10px;
-  z-index: 1;
+  height: var(--tag-height);
+  overflow: hidden;
+  min-width: 0;
+  mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
 
-  :is(.l, .xl) & {
+  > * {
+    flex: none;
+  }
+
+  .l & {
+      display: none;
+    }
+
+  .xl & {
+    z-index: 1;
     order: 4;
     padding: 0 10px;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    height: auto;
+    overflow: visible;
+    mask-image: none;
   }
 
   @media (max-width: 768px) {
@@ -220,17 +320,39 @@
   flex-direction: column;
   align-items: flex-start;
   align-self: stretch;
-  flex: 1 0 0;
   gap: 10px;
-  min-height: 200px;
+  flex: none;
+  height: 200px;
+  min-height: 0;
+  overflow: hidden;
   padding: 20px;
   border-radius: 32px;
   background: var(--n0);
   text-align: left;
   order: 3;
 
+  .xl & {
+    flex: 1 0 0;
+    height: auto;
+    min-height: 200px;
+    overflow: visible;
+  }
+
+  .xl & p {
+    display: block;
+    overflow: visible;
+    -webkit-line-clamp: unset;
+    line-clamp: unset;
+  }
+
   p {
     flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 5;
+    line-clamp: 5;
   }
 
   h3 {
@@ -255,20 +377,31 @@
 }
 
 .stats {
-  --location-basis: 100%;
-
   display: flex;
   flex-direction: row-reverse;
-  flex-wrap: wrap;
-  gap: 4px;
+  flex-wrap: nowrap;
+  align-items: center;
+  align-content: flex-start;
   align-self: stretch;
+  gap: 4px;
+  height: var(--stats-row);
+  min-width: 0;
+  overflow: hidden;
+
+  .xl & {
+    flex-wrap: wrap;
+    height: auto;
+    overflow: visible;
+    align-items: flex-start;
+  }
 
   :is(.l, .xl) & {
-    --location-basis: auto;
     gap: 8px;
 
     @media (max-width: 768px) {
       --location-basis: 100%;
+      flex-wrap: wrap; /* location gets its own line on mobile */
+      height: calc(var(--stats-row) * 2 + 10px);
       gap: 10px;
       padding: 0 20px;
     }
@@ -282,10 +415,29 @@
 }
 
 .time {
-  flex: 2 0 135px; /* grows, but never below 135px */
+  flex: 1;
 }
 
 .location {
-  flex: 3 0 var(--location-basis); /* grows, never shrinks */
-  max-width: 100%; /* once alone on a line, don't overflow the card */
+  flex: 1 1 var(--location-basis, 0);
+  min-width: 0;
+
+  .xl & {
+    flex: 3 0 var(--location-basis, 0);
+    max-width: 100%;
+  }
+
+  .xl & small {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  small {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
