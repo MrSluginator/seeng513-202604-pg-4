@@ -164,3 +164,20 @@ class PreferredTagsUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     tag_ids: list[uuid.UUID] = Field(max_length=50)
+
+
+class ForgotPasswordRequest(BaseModel):
+    email: EmailStr
+
+
+class ResetPasswordRequest(BaseModel):
+    """The token from the reset link and the password to switch to."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    token: str = Field(min_length=1, max_length=2000)
+    new_password: str = Field(min_length=8, max_length=128)
+
+
+class MessageResponse(BaseModel):
+    message: str

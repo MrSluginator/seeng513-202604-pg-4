@@ -1,20 +1,33 @@
 """Signup and login."""
 
+import hmac
 import logging
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
 from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from auth_schemas import AuthResponse, LoginRequest, SignupRequest, UserMe
+from auth_schemas import(
+    AuthResponse,
+    ForgotPasswordRequest,
+    LoginRequest,
+    MessageResponse,
+    ResetPasswordRequest,
+    SignupRequest,
+    UserMe,
+)
 from db.database import get_db
 from db.models.user import User
+from mailer import send_reset_email
 from ratelimit import login_limiter
 from security import (
     create_access_token,
+    create_reset_token,
+    decode_reset_token,
     dummy_hash,
     hash_password,
+    password_fingerprint,
     verify_password,
 )
 
@@ -99,3 +112,61 @@ def login(
     login_limiter.reset(limit_key)
     logger.info("login ok: user=%s", user.id)
     return _auth_response(user)
+
+
+@router.post("/forgot-password", response_model=MessageResponse, status_code=202)
+def forgot_password(
+    payload: ForgotPasswordRequest,
+    background: BackgroundTasks,
+    db: Session = Depends(get_db),
+) -> MessageResponse:
+    """Ask for a password reset link.
+ 
+    The answer is the same whether or not the email has an account, so this
+    can't be used to find out who is registered. The link is sent after the
+    response, so the response time doesn't give it away either.
+    """
+    email = payload.email.lower()
+    user = db.scalar(select(User).where(func.lower(User.email) == email))
+    if user is not None:
+        token = create_reset_token(user.id, user.password_hash)
+        background.add_task(send_reset_email, user.email, token)
+        logger.info("password reset requested: user=%s", user.id)
+    else:
+        logger.info("password reset requested for an unknown email")
+    return MessageResponse(
+        message="If that email has an account, a reset link is on its way."
+    )
+ 
+ 
+def _invalid_reset_link() -> HTTPException:
+    return HTTPException(
+        status_code=400, detail="This reset link is invalid or has expired"
+    )
+ 
+ 
+@router.post("/reset-password", response_model=MessageResponse)
+def reset_password(
+    payload: ResetPasswordRequest, db: Session = Depends(get_db)
+) -> MessageResponse:
+    """Set a new password using the token from the reset link.
+ 
+    A link works once: it carries a fingerprint of the old password, so it stops
+    matching as soon as the password changes.
+    """
+    decoded = decode_reset_token(payload.token)
+    if decoded is None:
+        raise _invalid_reset_link()
+    user_id, fingerprint = decoded
+ 
+    user = db.get(User, user_id)
+    if user is None or not hmac.compare_digest(
+        fingerprint, password_fingerprint(user.password_hash)
+    ):
+        raise _invalid_reset_link()
+ 
+    user.password_hash = hash_password(payload.new_password)
+    db.commit()
+    logger.info("password reset ok: user=%s", user.id)
+    return MessageResponse(message="Your password has been changed. You can log in.")
+ 
