@@ -1,3 +1,7 @@
+:host {
+  flex: 1;
+}
+
 .landing {
   display: flex;
   flex-direction: column;

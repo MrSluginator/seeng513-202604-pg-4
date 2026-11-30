@@ -19,6 +19,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { z } from 'zod';
 import { AuthService } from '../../../services/auth-service';
+import { Router } from '@angular/router';
 
 const ProfileUpdateForm = z.object(ProfileUpdate.shape);
 
@@ -31,6 +32,7 @@ const ProfileUpdateForm = z.object(ProfileUpdate.shape);
 export class Account {
   private userApi = inject(UserService);
   private auth = inject(AuthService);
+  private router = inject(Router);
 
   protected model = signal<UserMe>({
     id: '',
@@ -84,5 +86,10 @@ export class Account {
     submit(this.form, async () => {
       await this.userApi.updateMe(this.model());
     });
+  }
+
+  protected logout() {
+    this.auth.logout();
+    this.router.navigate(['/']);
   }
 }

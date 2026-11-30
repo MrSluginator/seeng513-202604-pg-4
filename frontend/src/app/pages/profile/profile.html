@@ -27,10 +27,6 @@
         </div>
       </div>
 
-      @if (isMe()) {
-        <f-button class="settings" icon="settings" (click)="onSettings()" />
-      }
-
       <div class="profileContainer">
         <div class="profilePicture" aria-hidden="true">
           @if (user.value().profile_picture_url; as url) {
@@ -39,7 +35,12 @@
             <f-icon name="profile" color="n0" size="xl" />
           }
         </div>
-        @if (!isMe()) {
+        @if (isMe()) {
+          <div class="actions">
+            <f-button text="Log Out" (click)="onLogout()" />
+            <f-button class="settings" icon="settings" (click)="onSettings()" />
+          </div>
+        } @else {
           <f-button
             class="profileButton"
             icon="spark"
@@ -57,13 +58,6 @@
         <h2>
           {{ isMe() ? 'Your events' : `${user.value().username}'s events` }}
         </h2>
-        @if (isMe()) {
-          <f-button
-            text="Create new event"
-            (click)="createEvent()"
-            [disabled]="user.value().is_organizer || true"
-          />
-        }
       </div>
       <div class="feed-header">
         <div class="tags">

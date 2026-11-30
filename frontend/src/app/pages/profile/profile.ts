@@ -111,10 +111,6 @@ export class Profile {
     });
   }
 
-  protected createEvent(): void {
-    this.router.navigate(['/post']);
-  }
-
   protected onSpark(): void {
     const prev = this.sparked();
     this.sparked.set(!prev);
@@ -135,5 +131,10 @@ export class Profile {
 
   protected onSettings() {
     this.router.navigate(['/settings']);
+  }
+
+  protected onLogout() {
+    this.auth.logout();
+    this.router.navigate(['/']);
   }
 }
