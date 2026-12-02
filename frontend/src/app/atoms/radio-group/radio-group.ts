@@ -30,12 +30,10 @@ let nextId = 0;
   ],
 })
 export class RadioGroupComponent<T = unknown> implements ControlValueAccessor {
-  // Inputs
   readonly options = input.required<RadioOption<T>[]>();
   readonly disabled = input<boolean>(false);
   readonly id = input<string | undefined>(undefined);
 
-  // Internal state
   protected readonly value = signal<T | null>(null);
   private readonly formDisabled = signal(false);
   private readonly generatedName = `radio-group-${nextId++}`;

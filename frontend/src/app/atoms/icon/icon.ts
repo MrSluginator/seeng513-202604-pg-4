@@ -16,7 +16,6 @@ export class Icon {
   color = input<Color>();
   fill = input<boolean | undefined>(false);
 
-  // Safe to trust: these strings come from your own bundled SVG files
   svg = computed(() =>
     this.sanitizer.bypassSecurityTrustHtml(icons[this.name()] ?? '')
   );

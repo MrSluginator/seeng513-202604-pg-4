@@ -24,6 +24,7 @@ from db.models.scraped_event import ScrapedEvent
 from db.models.tag import Tag
 from db.models.user import User
 from db.models.user_preferred_tag import UserPreferredTag
+from db.models.user_settings import UserSettings
 from main import app
 from security import create_access_token, hash_password
 
@@ -42,6 +43,7 @@ TABLES = [
     Review.__table__,
     UserPreferredTag.__table__,
     ScrapedEvent.__table__,  # loaded when an event is deleted
+    UserSettings.__table__,
 ]
 
 

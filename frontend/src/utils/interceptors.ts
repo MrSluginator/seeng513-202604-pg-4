@@ -12,7 +12,6 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   // Only talk to our own API, never leak the token to other hosts
   const isApiCall = req.url.startsWith(environment.apiBaseUrl);
 
-  // Login and signup return 401/409 for bad input, not for an expired session
   const isAuthEndpoint =
     req.url.startsWith(`${environment.apiBaseUrl}/auth/login`) ||
     req.url.startsWith(`${environment.apiBaseUrl}/auth/signup`);

@@ -1,10 +1,4 @@
-import {
-  Component,
-  ElementRef,
-  input,
-  signal,
-  viewChild,
-} from '@angular/core';
+import { Component, ElementRef, input, signal, viewChild } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import { Event } from '../../../models/event.schema';
 import { Button } from '../../atoms/button/button';

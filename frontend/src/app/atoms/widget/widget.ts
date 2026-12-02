@@ -26,7 +26,6 @@ export class Widget implements FormValueControl<boolean> {
   label = input<string>();
   toggleable = input(true);
 
-  // Signal Forms control contract
   value = model(false);
   disabled = model(false);
 

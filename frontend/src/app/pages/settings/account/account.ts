@@ -75,10 +75,7 @@ export class Account {
 
   protected resetPassword(): void {
     const payload: ForgotPasswordRequest = { email: this.model().email };
-    this.auth.forgotPassword(payload).subscribe({
-      next: (res) => console.log(res),
-      error: (err) => console.log(err),
-    });
+    this.auth.forgotPassword(payload).subscribe();
   }
 
   protected save(): void {

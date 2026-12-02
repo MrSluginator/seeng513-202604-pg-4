@@ -2,7 +2,6 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 
 const apiBaseUrl = process.env.API_BASE_URL;
 
-// Nothing provided: keep the committed defaults
 if (!apiBaseUrl) {
   console.log('API_BASE_URL not set, keeping src/environments/environment.ts');
   process.exit(0);

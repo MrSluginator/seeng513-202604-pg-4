@@ -20,14 +20,13 @@ let nextId = 0;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TextInput implements FormValueControl<string | null> {
-  // Form-control contract. [formField] sets these, and [(value)] works too.
+  // [formField] sets these, and [(value)] works too.
   readonly value = model<string | null>(null);
   readonly touched = model(false);
   readonly disabled = input(false);
   readonly readonly = input(false);
   readonly errors = input<readonly ValidationError.WithOptionalFieldTree[]>([]);
 
-  // Your existing inputs
   label = input<string>();
   placeholder = input<string>();
   icon = input<IconName>();
@@ -40,7 +39,6 @@ export class TextInput implements FormValueControl<string | null> {
   error = input<string | null>(); // manual override
   showError = input<boolean>(true);
 
-  // An explicit [error] wins; otherwise show the first form error once touched
   protected displayError = computed(
     () =>
       this.error() ??

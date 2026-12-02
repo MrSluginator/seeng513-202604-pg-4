@@ -156,18 +156,18 @@ def test_empty_database_returns_empty_list(client):
     assert body == {"total": 0, "items": []}
 
 
-def test_default_sort_is_rating_ascending_with_unrated_last(client, session):
+def test_default_sort_is_rating_descending_with_unrated_last(client, session):
     add_event(session, title="Top", rating=Decimal("4.8"))
     add_event(session, title="Unrated")
     add_event(session, title="Mid", rating=Decimal("3.0"))
-    assert titles(client.get("/events")) == ["Mid", "Top", "Unrated"]
+    assert titles(client.get("/events")) == ["Top", "Mid", "Unrated"]
 
 
 def test_sort_by_start_time_is_soonest_first_with_undated_last(client, session):
     add_event(session, title="Later", start_time=dt(20))
     add_event(session, title="Undated")
     add_event(session, title="Sooner", start_time=dt(2))
-    response = client.get("/events", params={"sort": "start_time"})
+    response = client.get("/events", params={"sort": "start_time", "order": "asc"})
     assert titles(response) == ["Sooner", "Later", "Undated"]
 
 
@@ -331,7 +331,9 @@ def test_max_price_keeps_free_cheap_and_unpriced(client, session):
     add_event(session, title="Cheap", price_min=Decimal("10"))
     add_event(session, title="Pricey", price_min=Decimal("50"))
     add_event(session, title="Unpriced")
-    response = client.get("/events", params={"max_price": 10, "sort": "title"})
+    response = client.get(
+        "/events", params={"max_price": 10, "sort": "title", "order": "asc"}
+    )
     assert titles(response) == ["Cheap", "Free", "Unpriced"]
 
 
@@ -342,7 +344,9 @@ def test_price_min_keeps_events_with_a_ticket_at_or_above_it(client, session):
         session, title="Premium", price_min=Decimal("50"), price_max=Decimal("90")
     )
     add_event(session, title="Unpriced")
-    response = client.get("/events", params={"price_min": 20, "sort": "title"})
+    response = client.get(
+        "/events", params={"price_min": 20, "sort": "title", "order": "asc"}
+    )
     assert titles(response) == ["Exact", "Premium", "Unpriced"]
 
 
@@ -380,7 +384,12 @@ def test_distance_max_keeps_only_events_within_range(client, session):
 
     response = client.get(
         "/events",
-        params={"location": "51,-114", "distance_max": 150, "sort": "title"},
+        params={
+            "location": "51,-114",
+            "distance_max": 150,
+            "sort": "title",
+            "order": "asc",
+        },
     )
 
     assert response.json()["total"] == 2
@@ -436,6 +445,7 @@ def test_several_locations_match_events_near_any_of_them(client, session):
             "location": ["51,-114", "53,-114"],
             "distance_max": 10,
             "sort": "title",
+            "order": "asc",
         },
     )
 
@@ -456,7 +466,9 @@ def test_sort_by_distance_nearest_first(client, session):
     add_event_at(session, "Here", 51)
     add_event_at(session, "Near", 52)
 
-    response = client.get("/events", params={"location": "51,-114", "sort": "distance"})
+    response = client.get(
+        "/events", params={"location": "51,-114", "sort": "distance", "order": "asc"}
+    )
 
     assert titles(response) == ["Here", "Near", "Far"]
 
@@ -483,7 +495,11 @@ def test_sort_by_distance_with_several_points_uses_the_nearest_one(client, sessi
 
     response = client.get(
         "/events",
-        params={"location": ["51,-114", "53.5,-114"], "sort": "distance"},
+        params={
+            "location": ["51,-114", "53.5,-114"],
+            "sort": "distance",
+            "order": "asc",
+        },
     )
 
     assert titles(response) == ["Here", "Close to second", "Between"]
@@ -499,6 +515,7 @@ def test_distance_filter_and_sort_work_with_paging(client, session):
             "location": "51,-114",
             "distance_max": 100,
             "sort": "distance",
+            "order": "asc",
             "limit": 2,
             "offset": 1,
         },
@@ -512,7 +529,8 @@ def test_paging_keeps_total_and_slices_items(client, session):
     for i in range(5):
         add_event(session, title=f"Event {i}", start_time=dt(i + 1))
     body = client.get(
-        "/events", params={"sort": "start_time", "limit": 2, "offset": 2}
+        "/events",
+        params={"sort": "start_time", "order": "asc", "limit": 2, "offset": 2},
     ).json()
     assert body["total"] == 5
     assert [item["title"] for item in body["items"]] == ["Event 2", "Event 3"]
@@ -719,7 +737,9 @@ def test_filter_by_several_tags_matches_any_of_them(client, session):
     add_event_tag(session, food_event, add_tag(session, "Food", "food"))
     add_event_tag(session, art_event, add_tag(session, "Art", "art"))
 
-    response = client.get("/events", params={"tag": ["music", "food"], "sort": "title"})
+    response = client.get(
+        "/events", params={"tag": ["music", "food"], "sort": "title", "order": "asc"}
+    )
 
     assert response.json()["total"] == 2
     assert titles(response) == ["Food Festival", "Jazz Night"]
@@ -889,7 +909,9 @@ def test_each_event_only_gets_its_own_photos(client, session):
     add_event_photo(session, jazz, add_photo(session, "https://img.example/j.jpg"))
     add_event_photo(session, market, add_photo(session, "https://img.example/m.jpg"))
 
-    items = client.get("/events", params={"sort": "start_time"}).json()["items"]
+    items = client.get("/events", params={"sort": "start_time", "order": "asc"}).json()[
+        "items"
+    ]
 
     assert [item["title"] for item in items] == ["Jazz Night", "Night Market"]
     assert [[p["url"] for p in item["photos"]] for item in items] == [

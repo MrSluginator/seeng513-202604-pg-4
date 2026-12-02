@@ -1,5 +1,5 @@
-import uuid
 import re
+import uuid
 from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Annotated, Any, Literal

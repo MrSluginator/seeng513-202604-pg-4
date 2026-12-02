@@ -29,7 +29,6 @@ export type {
 } from './search-bar.types';
 export { SearchResultTemplate };
 
-// OnPush is the default change detection strategy in Angular 22.
 @Component({
   selector: 'f-search-bar',
   imports: [FormsModule, NgTemplateOutlet, TextInput],
@@ -44,7 +43,6 @@ export { SearchResultTemplate };
 export class SearchBar<T> {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
-  // API
   readonly placeholder = input('Search...');
   readonly menuTitle = input('Search Tags');
   readonly directLabel = input('Direct Matches');
@@ -60,9 +58,6 @@ export class SearchBar<T> {
   protected readonly resultTemplate =
     contentChild<SearchResultTemplate<T>>(SearchResultTemplate);
 
-  // Both searches share one debounced query. Clearing the box applies
-  // immediately, since a wait function that returns nothing skips the timer.
-  // NOTE: `debounced` is experimental in Angular 22.
   private readonly debouncedQuery = debounced(
     () => this.query().trim(),
     (q) =>
@@ -71,8 +66,6 @@ export class SearchBar<T> {
         : undefined
   );
 
-  // An empty term leaves the resources idle. rxResource unsubscribes from
-  // the in-flight request whenever the term changes.
   private readonly term = computed(
     () => this.debouncedQuery.value() || undefined
   );
@@ -90,15 +83,12 @@ export class SearchBar<T> {
     stream: ({ params }) => from(params.fn(params.q)),
   });
 
-  // Derived results
   protected readonly directResults = this.latest(this.directResource);
   private readonly relatedLatest = this.latest(this.relatedResource);
   protected readonly relatedResults = computed(() => {
-    // Don't repeat a tag that's already shown as a direct match.
     const seen = new Set(this.directResults().map((r) => r.label));
     return this.relatedLatest().filter((r) => !seen.has(r.label));
   });
-  /** Flat list in visual order, used for keyboard navigation. */
   protected readonly ordered = computed(() => [
     ...this.directResults(),
     ...this.relatedResults(),
@@ -110,9 +100,7 @@ export class SearchBar<T> {
       this.relatedResource.isLoading()
   );
 
-  // Internal UI state
   protected readonly isOpen = signal(false);
-  /** Resets to -1 whenever the results change, so Enter never picks an unseen tag. */
   protected readonly activeIndex = linkedSignal({
     source: this.ordered,
     computation: () => -1,
@@ -156,7 +144,6 @@ export class SearchBar<T> {
   protected onKeydown(event: KeyboardEvent): void {
     const count = this.ordered().length;
     switch (event.key) {
-      // Tags wrap across rows, so left/right and up/down both step through them.
       case 'ArrowDown':
       case 'ArrowRight':
         if (count === 0) return;

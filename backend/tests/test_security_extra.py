@@ -19,6 +19,7 @@ from sqlalchemy.pool import StaticPool
 import db.models  # noqa: F401  (registers every model)
 from db.database import Base, get_db
 from db.models.user import User
+from db.models.user_settings import UserSettings
 from deps import get_optional_user
 from main import app
 from ratelimit import login_limiter
@@ -50,7 +51,13 @@ def session():
         connect_args={"check_same_thread": False},
         poolclass=StaticPool,
     )
-    Base.metadata.create_all(engine, tables=[User.__table__])
+    Base.metadata.create_all(
+        engine,
+        tables=[
+            User.__table__,
+            UserSettings.__table__,
+        ],
+    )
     with sessionmaker(bind=engine, autoflush=False)() as s:
         yield s
     engine.dispose()

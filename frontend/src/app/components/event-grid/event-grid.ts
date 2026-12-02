@@ -34,8 +34,6 @@ export class EventGrid {
   readonly events = input.required<Event[]>();
   readonly display = input.required<EventGridDisplay>();
 
-  // Narrowing a union behind a signal call doesn't work in templates,
-  // so expose each variant as its own computed (null when not active)
   protected readonly carousel = computed(() => {
     const d = this.display();
     return d.type === 'carousel' ? d : null;

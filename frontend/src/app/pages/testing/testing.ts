@@ -2,7 +2,6 @@ import { Component, computed, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { JsonPipe } from '@angular/common';
 
-// TODO: adjust these paths to match your folder structure
 import {
   RangeFilter,
   RangeFilterValue,
@@ -24,9 +23,7 @@ import {
   DatetimeInput,
   EMPTY_TIME,
 } from '../../molecules/datetime-input/datetime-input';
-import { EMPTY } from 'rxjs';
 
-// Adjust the fields to match your real Event model
 const makeEvent = (
   id: number,
   overrides: Record<string, unknown> = {}
@@ -100,7 +97,6 @@ const makeEvent = (
   templateUrl: './testing.html',
 })
 export class Testing {
-  // ---------- Range filter ----------
   protected readonly priceControl = new FormControl<RangeFilterValue>(null);
   protected readonly formatPrice = (v: number) => `$${v}`;
   time = signal(EMPTY_TIME);
@@ -112,7 +108,6 @@ export class Testing {
     this.priceControl.reset();
   }
 
-  // ---------- Menu button ----------
   protected readonly menuOptions: MenuOption[] = [
     { value: 'edit', label: 'Edit', icon: 'up' },
     { value: 'duplicate', label: 'Duplicate' },
@@ -123,13 +118,10 @@ export class Testing {
   protected readonly menuDisabled = signal(false);
   protected readonly lastMenuSelection = signal<string | null>(null);
 
-  // ---------- Icon progress bar ----------
-  // Swap for a better icon (e.g. a star) if your icon set has one
   protected readonly ratingControl = new FormControl<number>(3);
   protected readonly twoWayValue = signal(2.5);
   protected readonly allowClear = signal(true);
 
-  // ---------- Events ----------
   protected readonly events: EventDetail[] = [
     makeEvent(1),
     makeEvent(2, {
@@ -147,7 +139,6 @@ export class Testing {
     makeEvent(7),
   ];
 
-  // ---------- Event card ----------
   protected readonly cardSizes: EventSize[] = ['s', 'm', 'l', 'xl'];
   protected readonly cardSize = signal<EventSize>('m');
   protected onSizeChange(size: string) {
@@ -158,7 +149,6 @@ export class Testing {
     () => this.events[this.cardEventIndex()]
   );
 
-  // ---------- Event grid ----------
   protected readonly gridSizes = ['s', 'm', 'l'] as const;
   protected readonly gridSize = signal<'s' | 'm' | 'l'>('m');
   protected readonly gridType = signal<'grid' | 'carousel'>('grid');

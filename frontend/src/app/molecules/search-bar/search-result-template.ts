@@ -13,7 +13,6 @@ import type { SearchFn, SearchResultContext } from './search-bar.types';
 export class SearchResultTemplate<T> {
   readonly template = inject<TemplateRef<SearchResultContext<T>>>(TemplateRef);
 
-  /** Type witness only; never read at runtime. */
   readonly fSearchResult = input<SearchFn<T> | ''>('');
 
   static ngTemplateContextGuard<T>(

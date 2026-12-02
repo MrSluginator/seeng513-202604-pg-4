@@ -45,27 +45,21 @@ export class MenuButton<T = string> implements FormValueControl<T | null> {
   readonly touched = model(false);
   readonly disabled = input(false);
 
-  // Button passthrough
   text = input<string>();
   icon = computed<IconName>(() => (this.open() ? 'up' : 'down'));
   label = input<string>();
 
-  // Menu
   options = input.required<MenuOption<T>[]>();
   align = input<'start' | 'end'>('start');
 
-  /** Still fires on every pick, for existing (selected)="..." usages. */
   selected = output<T>();
 
-  /** The option that matches the current value, or undefined if none. */
   readonly selectedOption = computed(() =>
     this.options().find((o) => o.value === this.value())
   );
 
-  /** Label of the selected option, or undefined if nothing is selected. */
   readonly selectedLabel = computed(() => this.selectedOption()?.label);
 
-  /** What the trigger button should show: the selection, else the placeholder text. */
   protected readonly triggerText = computed(
     () => this.selectedLabel() ?? this.text()
   );

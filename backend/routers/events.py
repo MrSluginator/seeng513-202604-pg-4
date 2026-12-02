@@ -11,7 +11,6 @@ from db.models.event_photo import EventPhoto
 from db.models.tag import Tag
 from db.models.user import User
 from deps import STANDARD, require_roles
-from event_photos import add_photos, clear_photos
 from event_filters import (
     EventFilters,
     SortField,
@@ -19,6 +18,7 @@ from event_filters import (
     event_filters,
     event_sort_expr,
 )
+from event_photos import add_photos, clear_photos
 from schemas import (
     EventCreate,
     EventDetail,

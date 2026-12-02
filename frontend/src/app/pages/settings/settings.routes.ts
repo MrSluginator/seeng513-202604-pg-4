@@ -1,4 +1,3 @@
-// settings/settings.routes.ts
 import { Routes } from '@angular/router';
 import { SettingsShell } from './settings-shell/settings-shell';
 

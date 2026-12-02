@@ -70,9 +70,7 @@ export class FilterDialog {
 
   protected readonly open = this.filterService.dialogOpen;
 
-  // Working copy. Re-seeded from the applied filters every time the dialog
-  // opens or closes (so cancelled edits are discarded) and whenever the
-  // applied filters change elsewhere.
+  // Re-seeded from the applied filters every time the dialog opens
   protected readonly draft = linkedSignal<
     { open: boolean; applied: FilterProps },
     FilterProps
@@ -103,13 +101,8 @@ export class FilterDialog {
   };
 
   protected searchLocations: SearchFn<Location> = async (query) => {
-    await new Promise((resolve) => setTimeout(resolve, 300)); // fake latency
     return [
-      { label: `${query}`, value: { name: query, longitude: 0, latitude: 0 } },
-      {
-        label: `${query} place`,
-        value: { name: `${query} place`, longitude: 0, latitude: 0 },
-      },
+      { label: `No results (work in progress)`, value: { name: query, longitude: 0, latitude: 0 } },
     ];
   };
 

@@ -14,7 +14,6 @@ export interface NavbarSearchConfig<T> {
   onSelect: (result: SearchResult<T>) => void;
 }
 
-/** What the navbar actually stores: the selection logic is baked into each result. */
 type NavbarResult = SearchResult<() => void>;
 
 interface ActiveSearchConfig {

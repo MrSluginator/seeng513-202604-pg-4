@@ -21,7 +21,6 @@ export class Logo {
   size = input<Size>('xl');
   color = input<Color>();
 
-  // Safe to trust: this string comes from your own bundled SVG file
   svg = computed(() => this.sanitizer.bypassSecurityTrustHtml(flareLogo1));
 
   protected resolvedColor = computed(() => {

@@ -45,10 +45,9 @@ export class RangeFilter implements FormValueControl<RangeFilterValue> {
   readonly lowKey = input<string>();
   readonly highKey = input<string>();
 
-  // Slider config
   readonly rangeMin = input.required<number>();
   readonly rangeMax = input.required<number>();
-  /** Range shown while the filter has no value (initially, and after a reset). */
+
   readonly defaultValue = input<Range<number>>();
   readonly step = input(1);
   readonly majorSteps = input(5);
@@ -60,17 +59,14 @@ export class RangeFilter implements FormValueControl<RangeFilterValue> {
     () => !!this.lowKey() && !!this.highKey()
   );
 
-  /** On whenever there is a value, or always when there is no toggle. */
   protected readonly enabled = computed(
     () => !this.showToggle() || this.value() !== null
   );
 
-  /** The range shown on the slider. It survives toggling the filter off. */
   protected readonly range = linkedSignal<Range<number>>(
     () => this.defaultValue() ?? [this.rangeMin(), this.rangeMax()]
   );
 
-  /** The toggle and slider are inert when disabled or when the filter is off. */
   protected readonly inactive = computed(
     () => this.disabled() || !this.enabled()
   );
@@ -79,8 +75,6 @@ export class RangeFilter implements FormValueControl<RangeFilterValue> {
   protected readonly highText = computed(() => this.format()(this.range()[1]));
 
   constructor() {
-    // Replaces writeValue: when the form sets a value, show it on the slider.
-    // A null value leaves the last range in place, as before.
     effect(() => {
       const r = this.read(this.value());
       if (r) this.range.set(r);

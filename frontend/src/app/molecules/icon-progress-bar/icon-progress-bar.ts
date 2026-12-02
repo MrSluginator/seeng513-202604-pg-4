@@ -38,9 +38,7 @@ export class IconProgressBar implements ControlValueAccessor {
   readonly size = input<Size>('xs');
   readonly padding = computed(() => `var(--padding-${this.size()})`);
 
-  /** When true, the user can click / use the keyboard to change the value */
   readonly selectable = input(false);
-  /** When true, clicking the currently selected icon resets the value to min */
   readonly allowClear = input(false);
 
   protected readonly disabled = signal(false);
@@ -48,7 +46,6 @@ export class IconProgressBar implements ControlValueAccessor {
     () => this.selectable() && !this.disabled()
   );
 
-  // Value being previewed while hovering (interactive mode only)
   private readonly hovered = signal<number | null>(null);
 
   protected readonly clamped = computed(() =>
@@ -57,7 +54,6 @@ export class IconProgressBar implements ControlValueAccessor {
 
   private readonly displayed = computed(() => this.hovered() ?? this.clamped());
 
-  // One entry per icon, 0 to 100: how much of that icon is filled
   protected readonly fills = computed(() => {
     const count = Math.max(0, Math.ceil(this.max() - this.min()));
     const offset = this.displayed() - this.min();
@@ -67,7 +63,6 @@ export class IconProgressBar implements ControlValueAccessor {
     );
   });
 
-  // No-op defaults so the component also works without a form control
   private onChange!: (value: number) => void;
   private onTouched!: () => void;
 
@@ -90,13 +85,11 @@ export class IconProgressBar implements ControlValueAccessor {
     this.onTouched();
   }
 
-  // Every user-driven change goes through here
   private commit(next: number): void {
     this.value.set(next);
     this.onChange(next);
   }
 
-  // --- User interaction ---
   protected select(index: number): void {
     if (!this.interactive()) return;
     const next = this.min() + index + 1; // 1 icon = 1 unit

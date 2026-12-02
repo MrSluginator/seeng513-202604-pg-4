@@ -21,7 +21,6 @@ export class ToggleButton implements FormCheckboxControl {
 
   readonly label = input<string>();
 
-  // Keeps the existing template working
   protected readonly pressed = computed(() => this.checked());
 
   protected toggle(): void {

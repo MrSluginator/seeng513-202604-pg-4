@@ -22,6 +22,7 @@ from db.models.saved_event import SavedEvent
 from db.models.tag import Tag
 from db.models.user import User
 from db.models.user_preferred_tag import UserPreferredTag
+from db.models.user_settings import UserSettings
 from main import app
 from security import create_access_token, hash_password
 
@@ -39,6 +40,7 @@ TABLES = [
     SavedEvent.__table__,
     Review.__table__,
     UserPreferredTag.__table__,
+    UserSettings.__table__,
 ]
 
 

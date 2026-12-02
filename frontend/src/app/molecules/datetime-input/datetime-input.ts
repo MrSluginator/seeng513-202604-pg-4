@@ -11,7 +11,6 @@ import { RecurrencePattern, Time } from '../../../models/time.schema';
 import { Slider, SliderValue } from '../../atoms/slider/slider';
 import { MenuButton, MenuOption } from '../menu-button/menu-button';
 
-// ---- date helpers (all local time) ----
 const DAY_MS = 86_400_000;
 const startOfDay = (d: Date) =>
   new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -47,7 +46,6 @@ const formatHour = (h: number) => {
   });
 };
 
-// ---- recurrence config ----
 export type DetailKind = 'weekdays' | 'weeks' | 'months';
 export type RecurrenceDetail = Record<DetailKind, number[]>;
 
@@ -90,11 +88,6 @@ const DETAIL_CHOICES: Record<
   },
 };
 
-/**
- * Which pickers each pattern shows. To add a pattern later, add it to the
- * schema and to `patternOptions`, then (if it needs a picker) list it here.
- * 'yearly' is already wired up for when it exists.
- */
 const DETAILS_FOR: Record<string, DetailKind[]> = {
   weekly: ['weekdays'],
   monthly: ['weeks'],
@@ -137,10 +130,7 @@ export class DatetimeInput {
   /** Time slider resolution in hours (0.25 = 15 minutes). */
   readonly timeStep = input(0.25);
 
-  /**
-   * Day, week and month picks for the recurrence. NOT part of Time: neither the
-   * schema nor the API stores them yet. Bind with [(detail)] if you want them.
-   */
+  // not yet implemented
   readonly detail = model<RecurrenceDetail>({
     weekdays: [],
     weeks: [],
@@ -162,12 +152,10 @@ export class DatetimeInput {
   private readonly start = computed(() => this.value().start_time);
   private readonly end = computed(() => this.value().end_time);
 
-  /** Hours to use when there is no value yet (date-only events are all-day). */
   private readonly defaultHours = computed<Range<number>>(() =>
     this.mode() === 'date' ? [0, 23.98] : [9, 17]
   );
 
-  // ---- slider positions ----
   protected readonly dateRange = computed<Range<number>>(() => {
     const max = this.dateSpanDays();
     const pos = (d: Date | null) =>
@@ -183,7 +171,6 @@ export class DatetimeInput {
     return [s ? hoursOf(s) : ds, e ? hoursOf(e) : de];
   });
 
-  // ---- readouts ----
   protected readonly dateText = computed(() => {
     const [s, e] = this.dateRange().map((n) => this.formatDay(n));
     return s === e ? s : `${s} → ${e}`;
@@ -193,12 +180,10 @@ export class DatetimeInput {
     return `${formatHour(s)} → ${formatHour(e)}`;
   });
 
-  /** Slider axis labels (arrow properties so they can be passed to the template). */
   protected readonly formatDay = (offset: number) =>
     dateFmt.format(addDays(this.minDate(), offset));
   protected readonly formatTime = (h: number) => formatHour(h);
 
-  // ---- recurrence state ----
   protected readonly recurrencePattern = computed(
     () => this.value().recurrence_pattern
   );
@@ -217,21 +202,18 @@ export class DatetimeInput {
     return s ? toDateInput(s) : null;
   });
 
-  // ---- handlers ----
   private patch(p: Partial<Time>): void {
     this.value.set({ ...this.value(), ...p });
     this.touched.set(true);
   }
 
   protected onDates(next: SliderValue): void {
-    // The slider emits number | Range<number>; this one is always a range
     if (typeof next === 'number' || this.disabled()) return;
     const [ds, de] = this.defaultHours();
     const base = this.minDate();
     const s = this.start();
     const e = this.end();
     this.patch({
-      // move the day, keep each end's time of day
       start_time: withHours(addDays(base, next[0]), s ? hoursOf(s) : ds),
       end_time: withHours(addDays(base, next[1]), e ? hoursOf(e) : de),
     });
@@ -253,7 +235,6 @@ export class DatetimeInput {
   protected setPattern(p: RecurrencePattern): void {
     this.patch({
       recurrence_pattern: p,
-      // a non-repeating event has no "repeats until" date
       ...(NON_RECURRING.has(p) ? { recurrence_end_date: null } : {}),
     });
   }

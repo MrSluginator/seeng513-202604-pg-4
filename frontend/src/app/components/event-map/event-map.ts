@@ -80,17 +80,14 @@ export class EventMap {
 
   /** Events to plot. Ones without coordinates are ignored. */
   readonly events = input<Event[]>([]);
-  /** Two-way bindable: set it from outside to select a pin, or react to pin clicks. */
   readonly selectedEventId = model<string | null>(null);
   readonly showHeat = input(true);
   readonly center = input<L.LatLngTuple>(DEFAULT_CENTER);
   readonly zoom = input(DEFAULT_ZOOM);
   readonly showPopup = input(true);
-  /** Pan to + open the popup when the selection is changed from outside. */
   readonly focusOnSelect = input(true);
   readonly popupTemplate = input<TemplateRef<PopupContext> | null>(null);
   readonly heatPoints = input<HeatPoint[] | null>(null);
-  /** event id -> intensity. null means no heatmap data. */
   readonly busyness = input<ReadonlyMap<string, number> | null>(null);
   readonly busynessTime = input<string | null>(null);
 
@@ -155,14 +152,13 @@ export class EventMap {
       });
     });
 
-    // Push busyness into any popup that's currently open.
     effect(() => {
       this.busyness();
       this.busynessTime();
       untracked(() => this.syncActivePopupBusyness());
     });
 
-    // Highlight / focus the selected pin. Reads events() so it re-runs after
+    // Highlight / focus the selected pin. Rads events() so it re-runs after
     // markers are rebuilt (e.g. events that arrive after the selection is set).
     effect(() => {
       if (!this.mapReady()) return;
@@ -184,7 +180,6 @@ export class EventMap {
     });
   }
 
-  /** For parents that need the current center (e.g. "near map center" filters). */
   getCenter(): L.LatLng | undefined {
     return this.map?.getCenter();
   }
@@ -275,7 +270,6 @@ export class EventMap {
       return;
     }
 
-    // Fallback: no heatmap data yet, use visit counts.
     const maxVisits = Math.max(
       1,
       ...events.map(({ event }) => event.visits_count)
@@ -303,7 +297,6 @@ export class EventMap {
         marker.bindPopup(() => this.createPopupContent(event, marker));
       }
       marker.on('click', () => {
-        // Selection came from the map itself, so don't pan.
         this.lastFocusedId = event.id;
         this.selectedEventId.set(event.id);
       });

@@ -97,12 +97,11 @@ export class PostEvent {
     },
   });
 
-  /** All validation lives in the zod schema; no per-field rules here. */
   readonly form = form(this.model, (path) => {
     validateStandardSchema(path, EventForm);
   });
 
-  readonly previewOpen = signal(false); // mobile "Preview post" toggle
+  readonly previewOpen = signal(false);
 
   readonly photoUrl = signal('');
   readonly photos = computed(() => this.model().photos);
@@ -153,7 +152,6 @@ export class PostEvent {
     return field().errors()[0]?.message;
   }
 
-  // ---- photos (URLs, not files) ----
   onFiles(files: FileList | null) {
     if (!files?.length) return;
     const added: PhotoFile[] = Array.from(files)
@@ -163,7 +161,6 @@ export class PostEvent {
         file,
         url: URL.createObjectURL(file),
       }));
-    console.log(added);
     added.forEach((photo) => {
       this.addPhoto(photo.url);
     });
@@ -205,7 +202,6 @@ export class PostEvent {
     f.markAsTouched();
   }
 
-  // ---- tags ----
   isSelected(t: Tag): boolean {
     return this.selectedTags().some((x) => x.slug === t.slug);
   }
@@ -253,8 +249,7 @@ export class PostEvent {
   create() {
     submit(this.form, async () => {
       const payload = EventCreate.parse(this.model());
-      const created = await firstValueFrom(this.eventApi.createEvent(payload));
-      console.log(created);
+      await firstValueFrom(this.eventApi.createEvent(payload));
     });
 
     if (this.form().invalid()) {

@@ -43,13 +43,11 @@ export class Slider implements ControlValueAccessor {
   min = input.required<number>();
   max = input.required<number>();
   step = input(1);
-  /** Number of labeled ticks (minimum 2). */
   majorSteps = input(5);
   /** Number of small ticks between each labeled tick. */
   minorSteps = input(4);
   labelsPosition = input<'bottom' | 'top'>('bottom');
   formatLabel = input<(value: number) => string>(String);
-  /** Accessible name for the slider. */
   label = input('Slider');
 
   protected disabled = signal(false);
@@ -61,8 +59,6 @@ export class Slider implements ControlValueAccessor {
 
   private onChange!: (value: SliderValue) => void;
   protected onTouched!: () => void;
-
-  // ---- derived state ----
 
   private current = computed<SliderValue>(() => this.raw() ?? this.min());
 
@@ -136,8 +132,6 @@ export class Slider implements ControlValueAccessor {
     };
   });
 
-  // ---- pointer + keyboard ----
-
   protected handlePointerDown(e: PointerEvent): void {
     if (this.disabled() || e.button !== 0) return;
     const v = this.valueFromClientX(e.clientX);
@@ -192,8 +186,6 @@ export class Slider implements ControlValueAccessor {
     this.commit(index, this.snap(target));
   }
 
-  // ---- helpers ----
-
   private toPercent(v: number): number {
     return ((v - this.min()) / (this.max() - this.min())) * 100;
   }
@@ -215,7 +207,6 @@ export class Slider implements ControlValueAccessor {
     const values = this.values();
     const isRange = this.isRange();
 
-    // a thumb can't cross its neighbour
     const lo = isRange && index === 1 ? values[0]! : this.min();
     const hi = isRange && index === 0 ? values[1]! : this.max();
     const clamped = clamp(next, lo, hi);
@@ -229,7 +220,6 @@ export class Slider implements ControlValueAccessor {
     this.onChange(out);
   }
 
-  // ControlValueAccessor
   writeValue(value: SliderValue | null): void {
     this.raw.set(Array.isArray(value) ? ([...value] as Range<number>) : value);
   }

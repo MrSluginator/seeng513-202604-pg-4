@@ -32,7 +32,7 @@ export class Carousel<T> {
   private track = viewChild<ElementRef<HTMLElement>>('track');
 
   protected index = signal(0);
-  private target: number | null = null; // slide we're currently animating to
+  private target: number | null = null;
 
   protected isFirst = computed(() => this.index() === 0);
   protected isLast = computed(() => this.index() === this.items().length - 1);
@@ -68,10 +68,9 @@ export class Carousel<T> {
       }
     });
     this.index.set(closest);
-    if (closest === this.target) this.target = null; // arrived
+    if (closest === this.target) this.target = null;
   }
 
-  // if the user grabs the track mid-animation, forget the pending target
   protected cancelTarget(): void {
     this.target = null;
   }
