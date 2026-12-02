@@ -102,7 +102,10 @@ export class FilterDialog {
 
   protected searchLocations: SearchFn<Location> = async (query) => {
     return [
-      { label: `No results (work in progress)`, value: { name: query, longitude: 0, latitude: 0 } },
+      {
+        label: `No results (work in progress)`,
+        value: { name: query, longitude: 0, latitude: 0 },
+      },
     ];
   };
 

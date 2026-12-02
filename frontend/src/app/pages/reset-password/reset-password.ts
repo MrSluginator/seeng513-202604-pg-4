@@ -55,8 +55,6 @@ export class ResetPassword {
       try {
         await firstValueFrom(this.auth.resetPassword(payload));
         await this.router.navigateByUrl('/login');
-      } catch (err) {
-        /* */
       } finally {
         this.loading.set(false);
       }
